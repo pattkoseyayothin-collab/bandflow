@@ -154,6 +154,10 @@
                             <span id="supabase-sync-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
                             <span id="supabase-sync-text">Supabase พร้อมซิงค์</span>
                         </button>
+                        <button type="button" onclick="exportBandBackupJSON()" title="ดาวน์โหลดไฟล์สำรองข้อมูลวงทั้งหมดเก็บไว้" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-400/15 text-sky-300 border border-sky-400/30 hover:bg-sky-400/25 transition inline-flex items-center gap-1">
+                            <i data-lucide="download" class="w-3 h-3"></i>
+                            <span>สำรองข้อมูล</span>
+                        </button>
                     </div>
                     <p class="text-xs text-zinc-400">จัดการคิวงาน คลังเพลง & Busk การเงิน รายรับ และ Tech Rider</p>
                 </div>
@@ -1170,140 +1174,35 @@
             calendarShowTime: true,
             financeViewMode: 'cards',
             contractDocMode: 'quotation',
-            selectedCrmId: 'c1',
-            selectedRecordId: 'rec-1',
+            selectedCrmId: '',
+            selectedRecordId: '',
             supabaseReady: Boolean(supabaseClient),
             supabaseSyncing: false,
             lastSupabaseSyncAt: '',
-            crmContacts: [
-                {
-                    id: 'c1',
-                    clientType: 'company',
-                    taxId: '0105562089123',
-                    address: '123 ถนนสุขุมวิท แขวงคลองเตย เขตคลองเตย กรุงเทพมหานคร 10110',
-                    vatEnabled: true,
-                    name: 'บริษัท ซันไรส์ อีเว้นต์ จำกัด',
-                    contact: 'คุณมิ้นท์ • 081-234-5678 / Line: @sunrise.ev',
-                    status: 'booked',
-                    eventTitle: 'งานเลี้ยงสังสรรค์ประจำปี — Pattaya Beach Resort',
-                    eventDate: '2026-12-20',
-                    budget: 35000,
-                    notes: 'ต้องการเพลงสากลยุค 90s-2010s ช่วงท้ายงานขอเพลงเต้นสนุกๆ'
-                },
-                {
-                    id: 'c2',
-                    clientType: 'company',
-                    taxId: '0205558044192',
-                    address: '456 หมู่ 9 ถนนเลียบชายหาด ตำบลหนองปรือ อำเภอบางละมุง ชลบุรี 20150',
-                    vatEnabled: true,
-                    name: 'Sunset Lounge Pattaya',
-                    contact: 'คุณบอส • Line: boss_sunset',
-                    status: 'vip',
-                    eventTitle: 'Live Session ประจำทุกวันศุกร์',
-                    eventDate: '2026-12-11',
-                    budget: 8000,
-                    notes: 'ร้านประจำ ตรงเวลาและซาวด์ดี'
-                },
-                {
-                    id: 'c3',
-                    clientType: 'individual',
-                    taxId: '',
-                    address: '88 หมู่ 4 ตำบลบางเสร่ อำเภอสัตหีบ ชลบุรี 20250',
-                    vatEnabled: false,
-                    name: 'คุณแอน',
-                    contact: '089-876-5432',
-                    status: 'lead',
-                    eventTitle: 'After Party งานแต่งงาน — Bang Saray',
-                    eventDate: '2026-12-27',
-                    budget: 28000,
-                    notes: 'กำลังสรุปจำนวนแขกและรอบแสดง'
-                }
-            ],
+            crmContacts: [],
             contractForm: {
                 clientType: 'company',
-                taxId: '0105562089123',
-                clientName: 'บริษัท ซันไรส์ อีเว้นต์ จำกัด',
-                clientAddress: '123 ถนนสุขุมวิท แขวงคลองเตย เขตคลองเตย กรุงเทพมหานคร 10110',
+                taxId: '',
+                clientName: '',
+                clientAddress: '',
                 vatEnabled: true,
-                eventTitle: 'งานเลี้ยงสังสรรค์ประจำปี — Pattaya Beach Resort',
-                eventDate: '2026-12-20',
+                eventTitle: '',
+                eventDate: formatDateISO(new Date()),
                 eventTime: '19:30 - 21:30 (2 รอบ x 45 นาที)',
-                totalFee: 35000,
-                depositFee: 15000,
-                extraItems: [
-                    { id: 'ext-1', label: 'ค่าเครื่องเสียงเพิ่มเติม', amount: 5000 },
-                    { id: 'ext-2', label: 'Top-up เครื่องดนตรีเพิ่มจากวงปกติ (Brass / Percussion)', amount: 3500 }
-                ],
+                totalFee: 0,
+                depositFee: 0,
+                extraItems: [],
                 notes: 'รวมทีมนักดนตรีเต็มวง ชำระมัดจำภายใน 3 วันหลังยืนยันคิว และชำระส่วนที่เหลือวันแสดงก่อนขึ้นเวที'
             },
             contractSubTab: 'builder',
             docRecordsViewMode: 'cards',
-            documentRecords: [
-                {
-                    id: 'rec-1',
-                    docMode: 'quotation',
-                    docStatus: 'sent',
-                    docStatuses: {
-                        quotation: 'sent',
-                        contract: 'pending',
-                        invoice: 'pending',
-                        receipt: 'pending'
-                    },
-                    clientType: 'company',
-                    taxId: '0105562089123',
-                    clientName: 'บริษัท ซันไรส์ อีเว้นต์ จำกัด',
-                    clientAddress: '123 ถนนสุขุมวิท แขวงคลองเตย เขตคลองเตย กรุงเทพมหานคร 10110',
-                    eventTitle: 'งานเลี้ยงสังสรรค์ประจำปี — Pattaya Beach Resort',
-                    eventDate: '2026-12-20',
-                    eventTime: '19:30 - 21:30 (2 รอบ x 45 นาที)',
-                    totalFee: 35000,
-                    depositFee: 15000,
-                    extraItems: [
-                        { id: 'ext-1', label: 'ค่าเครื่องเสียงเพิ่มเติม', amount: 5000 },
-                        { id: 'ext-2', label: 'Top-up เครื่องดนตรีเพิ่มจากวงปกติ (Brass / Percussion)', amount: 3500 }
-                    ],
-                    vatEnabled: true,
-                    grandTotal: 46545,
-                    notes: 'ส่งใบเสนอราคาให้ลูกค้าแล้ว เตรียมส่งสัญญาจ้างงานและใบแจ้งหนี้',
-                    updatedAt: '2026-12-09 04:10'
-                },
-                {
-                    id: 'rec-2',
-                    docMode: 'invoice',
-                    docStatus: 'queued',
-                    docStatuses: {
-                        quotation: 'sent',
-                        contract: 'sent',
-                        invoice: 'queued',
-                        receipt: 'pending'
-                    },
-                    clientType: 'company',
-                    taxId: '0205558044192',
-                    clientName: 'Sunset Lounge Pattaya',
-                    clientAddress: '456 หมู่ 9 ถนนเลียบชายหาด ตำบลหนองปรือ อำเภอบางละมุง ชลบุรี 20150',
-                    eventTitle: 'Live Session ประจำทุกวันศุกร์',
-                    eventDate: '2026-12-11',
-                    eventTime: '21:00 - 23:30',
-                    totalFee: 8000,
-                    depositFee: 3000,
-                    vatEnabled: true,
-                    grandTotal: 8560,
-                    notes: 'วางมัดจำและลงตารางคิวเรียบร้อย รอออกใบเสร็จรับเงินหลังงานเสร็จสิ้น',
-                    updatedAt: '2026-12-08 20:30'
-                }
-            ],
+            documentRecords: [],
             langFilter: 'all',
             eraFilter: 'all',
-            regularVenues: [
-                { id: 'v1', name: 'Sunset Lounge Pattaya', dayOfWeek: 5, time: '21:00 - 23:30', pay: 8000, active: true },
-                { id: 'v2', name: 'Rooftop Acoustic Bar', dayOfWeek: 6, time: '20:30 - 23:00', pay: 7500, active: true }
-            ],
+            regularVenues: [],
             pausedRecurringKeys: [],
             recurringOverrides: {},
-            oneOffGigs: [
-                { id: 'g1', title: 'Beachfront Countdown Warmup', date: '2026-12-12', type: 'event', time: '19:30 - 21:00', pay: 15000, location: 'Central Beach Stage' },
-                { id: 'g2', title: 'ซ้อมรวมวงชุดเพลงสากล', date: '2026-12-10', type: 'rehearsal', time: '16:00 - 18:30', pay: 0, location: 'ห้องซ้อม SoundLab' }
-            ],
+            oneOffGigs: [],
             syncedDocumentGigMap: {},
             songs: [
                 { id: 's1', title: 'วัดปะหล่ะ', artist: 'Test Me', key: 'E', bpm: 128, language: 'thai', era: '2020s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%9B%E0%B8%B0%E0%B8%AB%E0%B8%A5%E0%B9%88%E0%B8%B0-test-me' },
@@ -1367,10 +1266,26 @@
             document.title = `${state.bandName} — ระบบจัดการวงดนตรี & คิวงาน`;
         }
 
-        function openBandNameModal() {
-            const input = document.getElementById('band-name-input');
-            if (input) input.value = state.bandName;
-            openModal('band-name-modal');
+        function exportBandBackupJSON() {
+            const backupPayload = {
+                exportedAt: new Date().toISOString(),
+                bandName: state.bandName,
+                regularVenues: state.regularVenues,
+                oneOffGigs: state.oneOffGigs,
+                songs: state.songs,
+                members: state.members,
+                gear: state.gear,
+                crmContacts: state.crmContacts,
+                documentRecords: state.documentRecords
+            };
+            const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `${state.bandName.replace(/\s+/g, '_')}_Backup_${formatDateISO(new Date())}.json`;
+            link.click();
+            URL.revokeObjectURL(url);
+            showToast('ดาวน์โหลดไฟล์สำรองข้อมูล (.json) เก็บไว้เรียบร้อยแล้ว');
         }
 
         function saveBandName(e) {
