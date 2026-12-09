@@ -2617,6 +2617,35 @@
             showToast(`${v.active ? 'เปิดเล่น' : 'หยุดเล่นชั่วคราว'} ร้าน ${v.name}`);
         }
 
+        let pendingDeleteVenueId = null;
+        let pendingDeleteVenueTimer = null;
+
+        function requestDeleteVenue(venueId) {
+            const v = state.regularVenues.find((item) => item.id === venueId);
+            if (!v) return;
+            if (pendingDeleteVenueId !== venueId) {
+                pendingDeleteVenueId = venueId;
+                clearTimeout(pendingDeleteVenueTimer);
+                pendingDeleteVenueTimer = setTimeout(() => {
+                    pendingDeleteVenueId = null;
+                    renderFinance();
+                }, 4000);
+                renderFinance();
+                showToast(`กดปุ่ม "ยืนยันลบร้าน" อีกครั้งภายใน 4 วินาที เพื่อลบร้าน "${v.name}" ถาวร`);
+                return;
+            }
+            clearTimeout(pendingDeleteVenueTimer);
+            pendingDeleteVenueId = null;
+            state.regularVenues = state.regularVenues.filter((item) => item.id !== venueId);
+            state.pausedRecurringKeys = state.pausedRecurringKeys.filter((k) => !k.startsWith(`${venueId}__`));
+            Object.keys(state.recurringOverrides).forEach((k) => {
+                if (k.startsWith(`${venueId}__`)) delete state.recurringOverrides[k];
+            });
+            deleteRowFromSupabase('venues', venueId).catch(() => {});
+            renderAll();
+            showToast(`ลบร้าน "${v.name}" ออกจากรายการถาวรแล้ว`);
+        }
+
         function renderFinance() {
             const year = state.currentMonthDate.getFullYear();
             const month = state.currentMonthDate.getMonth();
@@ -2636,17 +2665,27 @@
 
             const venuesListEl = document.getElementById('finance-venues-toggle-list');
             if (venuesListEl) {
-                venuesListEl.innerHTML = state.regularVenues.map((v) => `
+                venuesListEl.innerHTML = state.regularVenues.length
+                    ? state.regularVenues.map((v) => {
+                        const isConfirming = pendingDeleteVenueId === v.id;
+                        return `
                     <div class="p-3 rounded-xl bg-surface-800 border border-white/10 flex items-center justify-between gap-3">
-                        <div>
-                            <div class="text-sm font-semibold text-white">${v.name}</div>
+                        <div class="min-w-0">
+                            <div class="text-sm font-semibold text-white truncate">${v.name}</div>
                             <div class="text-xs text-zinc-400">วัน${THAI_DAYS[v.dayOfWeek]} • ${v.time} • ฿${Number(v.pay).toLocaleString()}</div>
                         </div>
-                        <button type="button" onclick="toggleVenueActive('${v.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${v.active ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
-                            ${v.active ? 'เปิดเล่นอยู่' : 'หยุดเล่นอยู่'}
-                        </button>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="toggleVenueActive('${v.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold ${v.active ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">
+                                ${v.active ? 'เปิดเล่นอยู่' : 'หยุดเล่นอยู่'}
+                            </button>
+                            <button type="button" onclick="requestDeleteVenue('${v.id}')" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold transition ${isConfirming ? 'bg-rose-600 text-white animate-pulse' : 'bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-400/25'}">
+                                ${isConfirming ? 'ยืนยันลบร้าน' : 'ลบร้าน'}
+                            </button>
+                        </div>
                     </div>
-                `).join('');
+                `;
+                    }).join('')
+                    : '<div class="col-span-full text-xs text-zinc-400 p-3 rounded-xl bg-surface-800/50 border border-white/10 text-center">ยังไม่มีร้านงานประจำในรายการ</div>';
             }
 
             const tbody = document.getElementById('finance-table-body');
