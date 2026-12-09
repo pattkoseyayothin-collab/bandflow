@@ -88,23 +88,46 @@
             body * {
                 visibility: hidden;
             }
+            body.printing-rider header,
+            body.printing-rider nav,
+            body.printing-rider #toast-box,
+            body.printing-rider .tab-panel:not(#tab-rider),
+            body.printing-rider #tab-rider > :not(:last-child),
+            body.printing-rider #tab-rider > :last-child > :not(#tech-rider-preview) {
+                display: none !important;
+            }
+            body.printing-rider main,
+            body.printing-rider #tab-rider,
+            body.printing-rider #tab-rider > :last-child {
+                display: block !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                background: transparent !important;
+                border: none !important;
+                box-shadow: none !important;
+            }
             body.printing-rider #tech-rider-preview,
             body.printing-rider #tech-rider-preview * {
                 visibility: visible !important;
             }
             body.printing-rider #tech-rider-preview {
-                position: fixed;
-                inset: 0;
-                width: 100%;
+                position: static !important;
+                width: 100% !important;
+                height: auto !important;
+                min-height: 0 !important;
                 background: #ffffff !important;
                 background-color: #ffffff !important;
                 color: #111827 !important;
-                padding: 16px 20px !important;
+                padding: 8px 12px !important;
                 margin: 0 !important;
                 border: none !important;
                 border-radius: 0 !important;
                 box-shadow: none !important;
-                z-index: 99999;
+                overflow: visible !important;
+                page-break-inside: avoid;
+                break-inside: avoid;
             }
             body:not(.printing-rider) header,
             body:not(.printing-rider) nav,
@@ -143,6 +166,13 @@
                 border-radius: 0 !important;
                 box-shadow: none !important;
                 overflow: visible !important;
+            }
+            .contract-page-break {
+                page-break-before: always;
+                break-before: page;
+                padding-top: 8px;
+            }
+            .contract-no-break {
                 page-break-inside: avoid;
                 break-inside: avoid;
             }
@@ -672,6 +702,18 @@
                         </label>
                     </div>
 
+                    <!-- Payee Member Selection (For Contract & Invoice) -->
+                    <div class="p-3 rounded-xl bg-amber-400/10 border border-amber-400/25 space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <label class="block text-xs font-bold text-amber-300">สมาชิกผู้รับเงิน / คู่สัญญาของทีมเรา</label>
+                            <span class="text-[10px] text-amber-200/80">ใช้ในสัญญาจ้าง &amp; ใบแจ้งหนี้</span>
+                        </div>
+                        <select id="doc-payee-member-select" onchange="renderContractDocument()" class="w-full bg-surface-800 border border-white/10 rounded-xl px-3 py-2 text-xs text-white">
+                            <option value="">-- เลือกสมาชิกผู้รับเงินของทีม --</option>
+                        </select>
+                        <div id="doc-payee-preview-box" class="text-[11px] text-zinc-300 leading-relaxed"></div>
+                    </div>
+
                     <!-- Extra Line Items -->
                     <div class="pt-2 border-t border-white/10 space-y-2">
                         <div class="flex items-center justify-between">
@@ -688,8 +730,13 @@
 
                 <!-- Document Live Paper Preview -->
                 <div class="lg:col-span-7 space-y-3">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold text-zinc-400">ตัวอย่างเอกสาร (ล็อคพื้นหลังสีขาวเสมอ)</span>
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="inline-flex flex-wrap rounded-xl bg-surface-800 p-1 border border-white/10 gap-1">
+                            <button type="button" data-doc-tab="quotation" onclick="setActiveDocumentPreviewTab('quotation')" class="doc-preview-tab-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-zinc-950 transition">1. ใบเสนอราคา</button>
+                            <button type="button" data-doc-tab="contract" onclick="setActiveDocumentPreviewTab('contract')" class="doc-preview-tab-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-zinc-300 hover:text-white transition">2. สัญญาจ้าง</button>
+                            <button type="button" data-doc-tab="invoice" onclick="setActiveDocumentPreviewTab('invoice')" class="doc-preview-tab-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-zinc-300 hover:text-white transition">3. ใบแจ้งหนี้</button>
+                            <button type="button" data-doc-tab="receipt" onclick="setActiveDocumentPreviewTab('receipt')" class="doc-preview-tab-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-zinc-300 hover:text-white transition">4. ใบเสร็จรับเงิน</button>
+                        </div>
                         <button type="button" onclick="printContractDocument()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white flex items-center gap-1.5">
                             <i data-lucide="printer" class="w-3.5 h-3.5 text-amber-400"></i> พิมพ์ / PDF
                         </button>
@@ -1177,6 +1224,7 @@
         const state = {
             bandName: 'THEJAZZYQUARTET',
             currentTab: 'dashboard',
+            activeDocPreviewType: 'quotation',
             scheduleViewMode: 'calendar',
             financeViewMode: 'cards',
             showCalendarTime: true,
@@ -2514,12 +2562,104 @@
             const baseFee = Number(document.getElementById('doc-fee')?.value || 0);
             const depositPct = Number(document.getElementById('doc-deposit-pct')?.value || 50);
             const vatEnabled = Boolean(document.getElementById('doc-vat-enabled')?.checked);
+            const payeeMemberId = document.getElementById('doc-payee-member-select')?.value || '';
+            const payeeMember = state.members.find((m) => m.id === payeeMemberId) || state.members[0] || null;
+            const payeeFullName = payeeMember ? (payeeMember.fullName || payeeMember.name || '-') : 'ยังไม่ได้ระบุสมาชิกผู้รับเงิน';
+            const payeeNickname = payeeMember?.nickname || '';
+            const payeeBankName = payeeMember?.bankName || '-';
+            const payeeBankAccount = payeeMember?.bankAccount || '-';
+
             const extrasTotal = docExtraItems.reduce((sum, x) => sum + Number(x.amount || 0), 0);
             const subTotal = baseFee + extrasTotal;
             const vatAmount = vatEnabled ? Math.round(subTotal * 0.07) : 0;
             const grandTotal = subTotal + vatAmount;
             const depositAmount = Math.round(grandTotal * (depositPct / 100));
-            return { clientName, taxId, address, eventName, eventDate, eventTime, baseFee, extrasTotal, subTotal, vatEnabled, vatAmount, grandTotal, depositPct, depositAmount };
+            const remainingAmount = Math.max(0, grandTotal - depositAmount);
+
+            return {
+                clientName,
+                taxId,
+                address,
+                eventName,
+                eventDate,
+                eventTime,
+                baseFee,
+                extrasTotal,
+                subTotal,
+                vatEnabled,
+                vatAmount,
+                grandTotal,
+                depositPct,
+                depositAmount,
+                remainingAmount,
+                payeeMemberId: payeeMember ? payeeMember.id : '',
+                payeeFullName,
+                payeeNickname,
+                payeeBankName,
+                payeeBankAccount
+            };
+        }
+
+        function setActiveDocumentPreviewTab(docType) {
+            state.activeDocPreviewType = docType || 'quotation';
+            document.querySelectorAll('.doc-preview-tab-btn').forEach((btn) => {
+                const isActive = btn.dataset.docTab === state.activeDocPreviewType;
+                btn.className = isActive
+                    ? 'doc-preview-tab-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-400 text-zinc-950 transition'
+                    : 'doc-preview-tab-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold text-zinc-300 hover:text-white transition';
+            });
+            renderContractDocument();
+        }
+
+        function updatePayeePreviewBox(d) {
+            const box = document.getElementById('doc-payee-preview-box');
+            if (!box) return;
+            if (!state.members.length) {
+                box.innerHTML = `<span class="text-rose-300">ยังไม่มีข้อมูลสมาชิกในระบบ กรุณาเพิ่มชื่อ-นามสกุลและเลขบัญชีในแท็บ "สมาชิก &amp; Rider" ก่อนครับ</span>`;
+                return;
+            }
+            box.innerHTML = `
+                <div>ผู้รับเงิน / คู่สัญญา: <span class="font-bold text-white">${d.payeeFullName}</span>${d.payeeNickname ? ` (${d.payeeNickname})` : ''}</div>
+                <div>บัญชีรับโอน: <span class="text-emerald-300 font-semibold">${d.payeeBankName}</span> • เลขบัญชี <span class="font-mono font-bold text-white">${d.payeeBankAccount}</span></div>
+            `;
+        }
+
+        function buildDocLineItemsTableHTML(d) {
+            return `
+                <table class="w-full text-left border-collapse text-xs text-zinc-800">
+                    <thead>
+                        <tr class="border-b border-zinc-300 text-zinc-700">
+                            <th class="py-2">รายการ</th>
+                            <th class="py-2 text-right">จำนวนเงิน (บาท)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-zinc-200">
+                        <tr>
+                            <td class="py-2 text-zinc-900">ค่าแสดงดนตรีสด (${d.eventName})</td>
+                            <td class="py-2 text-right font-semibold text-zinc-900">${d.baseFee.toLocaleString()}</td>
+                        </tr>
+                        ${docExtraItems.map((ex) => `
+                            <tr>
+                                <td class="py-2 text-zinc-900">${ex.label || 'รายการเพิ่มเติม'}</td>
+                                <td class="py-2 text-right font-semibold text-zinc-900">${Number(ex.amount || 0).toLocaleString()}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+                <div style="background-color:#f4f4f5;" class="p-3 rounded-xl space-y-1 text-xs text-zinc-800">
+                    <div class="flex justify-between"><span>รวมเป็นเงิน</span><span>฿${d.subTotal.toLocaleString()}</span></div>
+                    ${d.vatEnabled ? `<div class="flex justify-between"><span>ภาษีมูลค่าเพิ่ม 7%</span><span>฿${d.vatAmount.toLocaleString()}</span></div>` : ''}
+                    <div class="flex justify-between font-extrabold text-sm text-zinc-950 pt-1 border-t border-zinc-300">
+                        <span>ยอดรวมสุทธิ</span><span>฿${d.grandTotal.toLocaleString()}</span>
+                    </div>
+                    <div class="flex justify-between text-emerald-700 font-semibold">
+                        <span>ยอดมัดจำจองคิว (${d.depositPct}%)</span><span>฿${d.depositAmount.toLocaleString()}</span>
+                    </div>
+                    <div class="flex justify-between text-zinc-700">
+                        <span>ยอดชำระส่วนที่เหลือวันแสดง</span><span>฿${d.remainingAmount.toLocaleString()}</span>
+                    </div>
+                </div>
+            `;
         }
 
         function renderContractDocument() {
@@ -2528,6 +2668,237 @@
             area.style.backgroundColor = '#ffffff';
             area.style.color = '#111827';
             const d = getCurrentDocSummary();
+            updatePayeePreviewBox(d);
+            const docType = state.activeDocPreviewType || 'quotation';
+
+            if (docType === 'contract') {
+                const todayTH = new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' });
+                const bandMembersSummary = state.members.length
+                    ? state.members.map((m) => `${m.fullName || m.name}${m.nickname ? ` (${m.nickname})` : ''}`).join(', ')
+                    : `นักดนตรีวง ${state.bandName} ตามรูปแบบวงที่ตกลง`;
+
+                area.innerHTML = `
+                    <div style="background-color:#ffffff; color:#111827;" class="space-y-4 text-xs sm:text-[13px] leading-relaxed">
+                        <!-- PAGE 1: Header, Parties, Scope & Remuneration -->
+                        <div class="space-y-4">
+                            <div class="flex justify-between items-start border-b-2 border-zinc-800 pb-3">
+                                <div>
+                                    <div class="text-lg sm:text-xl font-extrabold text-zinc-950 tracking-tight">สัญญาจ้างการแสดงดนตรีสด</div>
+                                    <div class="text-xs font-semibold text-zinc-600">LIVE MUSIC PERFORMANCE AGREEMENT • วงดนตรี ${state.bandName}</div>
+                                </div>
+                                <div class="text-right text-xs">
+                                    <span style="background-color:#e0f2fe; color:#075985;" class="px-2.5 py-1 rounded font-bold">CONTRACT (ฉบับเต็ม)</span>
+                                    <div class="text-zinc-600 mt-1">ทำสัญญาวันที่: ${todayTH}</div>
+                                </div>
+                            </div>
+
+                            <div style="background-color:#f8fafc; border-color:#cbd5e1;" class="p-3.5 rounded-xl border space-y-2 text-zinc-800">
+                                <p>สัญญาฉบับนี้ทำขึ้น ณ วันที่ <span class="font-bold text-zinc-950">${todayTH}</span> ระหว่าง:</p>
+                                <p><span class="font-bold text-zinc-950">1. ผู้ว่าจ้าง:</span> <span class="font-bold underline">${d.clientName}</span> (เลขประจำตัวผู้เสียภาษี/บัตรประชาชน: ${d.taxId}) ที่อยู่ติดต่อ: ${d.address} ซึ่งต่อไปในสัญญานี้เรียกว่า <span class="font-bold">"ผู้ว่าจ้าง"</span> ฝ่ายหนึ่ง กับ</p>
+                                <p><span class="font-bold text-zinc-950">2. ผู้รับจ้าง:</span> <span class="font-bold underline">${d.payeeFullName}</span> ในฐานะหัวหน้าวง/ตัวแทนผู้มีอำนาจของวงดนตรี <span class="font-bold text-zinc-950">"${state.bandName}"</span> ซึ่งต่อไปในสัญญานี้เรียกว่า <span class="font-bold">"ผู้รับจ้าง"</span> อีกฝ่ายหนึ่ง</p>
+                                <p>โดยคู่สัญญาทั้งสองฝ่ายตกลงทำสัญญาว่าจ้างการแสดงดนตรีสด โดยมีข้อกำหนดและเงื่อนไขครบถ้วนดังต่อไปนี้:</p>
+                            </div>
+
+                            <div class="space-y-2.5 text-zinc-800">
+                                <div>
+                                    <div class="font-extrabold text-zinc-950">ข้อ 1. วัตถุประสงค์และรายละเอียดการแสดง (Scope of Performance)</div>
+                                    <p class="pl-3 mt-0.5">1.1 ผู้ว่าจ้างตกลงว่าจ้าง และผู้รับจ้างตกลงรับจ้างทำการแสดงดนตรีสดในงาน <span class="font-bold text-zinc-950">"${d.eventName}"</span> ณ สถานที่จัดงานตามที่อยู่ผู้ว่าจ้างหรือสถานที่ที่ระบุไว้ (${d.address})</p>
+                                    <p class="pl-3">1.2 กำหนดวันแสดงคือวันที่ <span class="font-bold text-zinc-950">${d.eventDate}</span> ช่วงเวลาการแสดง <span class="font-bold text-zinc-950">${d.eventTime}</span> (รวมเวลาพักเบรกระหว่างรอบตามมาตรฐานสากล รอบละประมาณ 45–60 นาที พัก 15 นาที หรือตามตกลงหน้างาน)</p>
+                                    <p class="pl-3">1.3 รูปแบบวงและสมาชิกที่ร่วมแสดง: <span class="font-semibold">${bandMembersSummary}</span></p>
+                                    <p class="pl-3">1.4 การเตรียมความพร้อมและ Soundcheck: ผู้รับจ้างจะเดินทางถึงสถานที่จัดงานล่วงหน้าไม่น้อยกว่า 60–90 นาทีก่อนเวลาเริ่มแสดง เพื่อติดตั้งอุปกรณ์และทดสอบเสียง (Soundcheck) โดยผู้ว่าจ้างต้องจัดเตรียมพื้นที่เวทีและระบบเสียงให้พร้อมก่อนเวลาดังกล่าว</p>
+                                </div>
+
+                                <div>
+                                    <div class="font-extrabold text-zinc-950">ข้อ 2. อัตราค่าจ้าง เงื่อนไขการชำระเงิน และบัญชีรับโอน (Remuneration &amp; Payment)</div>
+                                    <p class="pl-3 mt-0.5">2.1 คู่สัญญาตกลงอัตราค่าจ้างการแสดงรวมสุทธิเป็นจำนวนเงินทั้งสิ้น <span class="font-bold text-zinc-950">฿${d.grandTotal.toLocaleString()}</span> (แบ่งเป็นค่าแสดงหลัก ฿${d.baseFee.toLocaleString()}${d.extrasTotal > 0 ? `, รายการเพิ่มเติม ฿${d.extrasTotal.toLocaleString()}` : ''}${d.vatEnabled ? `, ภาษีมูลค่าเพิ่ม 7% ฿${d.vatAmount.toLocaleString()}` : ''})</p>
+                                    <p class="pl-3">2.2 <span class="font-bold">งวดที่ 1 (เงินมัดจำยืนยันคิวงาน ${d.depositPct}%):</span> ผู้ว่าจ้างตกลงชำระเงินมัดจำจำนวน <span class="font-bold text-emerald-800">฿${d.depositAmount.toLocaleString()}</span> ทันทีในวันทำสัญญาหรือภายใน 3 วันนับแต่วันทำสัญญา เพื่อล็อคคิวการแสดงอย่างเป็นทางการ หากไม่ชำระภายในกำหนด ผู้รับจ้างมีสิทธิ์ยกเลิกการจองคิวและรับงานอื่นแทนได้ทันที</p>
+                                    <p class="pl-3">2.3 <span class="font-bold">งวดที่ 2 (ยอดชำระส่วนที่เหลือ):</span> ผู้ว่าจ้างตกลงชำระเงินส่วนที่เหลือจำนวน <span class="font-bold text-zinc-950">฿${d.remainingAmount.toLocaleString()}</span> ให้ครบถ้วนภายในวันแสดงทันทีที่เสร็จสิ้นการแสดง (หรือก่อนขึ้นทำการแสดงตามที่ตกลง)</p>
+                                    <div style="background-color:#ecfdf5; border-color:#a7f3d0;" class="ml-3 mt-1.5 p-2.5 rounded-lg border text-xs">
+                                        <span class="font-bold text-emerald-900">ช่องทางรับชำระเงินของผู้รับจ้าง:</span> ธนาคาร <span class="font-bold">${d.payeeBankName}</span> • เลขที่บัญชี <span class="font-mono font-extrabold">${d.payeeBankAccount}</span> • ชื่อบัญชี <span class="font-bold">${d.payeeFullName}</span>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="font-extrabold text-zinc-950">ข้อ 3. การขอต่อเวลาการแสดง (Overtime)</div>
+                                    <p class="pl-3 mt-0.5">3.1 หากผู้ว่าจ้างประสงค์ให้ผู้รับจ้างทำการแสดงต่อเกินกว่าเวลาที่ระบุในข้อ 1.2 จะต้องแจ้งให้ผู้รับจ้างทราบล่วงหน้าก่อนจบการแสดงรอบสุดท้ายไม่น้อยกว่า 30 นาที และขึ้นอยู่กับดุลยพินิจและตารางงานถัดไปของผู้รับจ้าง</p>
+                                    <p class="pl-3">3.2 ค่าตอบแทนการแสดงล่วงเวลา (Overtime) ให้คิดอัตราเพิ่มเติมตามตกลงร่วมกันต่อชั่วโมง (เศษของชั่วโมงเกิน 15 นาทีนับเป็น 1 ชั่วโมง) และชำระเงินสดหรือโอนเข้าบัญชีผู้รับจ้างทันทีหลังจบการแสดง</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- PAGE 2: Stage, Technical Rider, Hospitality, Cancellation & Force Majeure -->
+                        <div class="contract-page-break space-y-3 text-zinc-800 border-t border-dashed border-zinc-300 pt-4">
+                            <div class="flex justify-between items-center text-[11px] text-zinc-500 pb-1 border-b border-zinc-200">
+                                <span>สัญญาจ้างการแสดงดนตรีสด — วง ${state.bandName} (ต่อ)</span>
+                                <span>หน้าที่ 2</span>
+                            </div>
+
+                            <div>
+                                <div class="font-extrabold text-zinc-950">ข้อ 4. หน้าที่ของผู้ว่าจ้าง สถานที่ ระบบเสียง และสวัสดิการ (Venue &amp; Technical Rider)</div>
+                                <p class="pl-3 mt-0.5">4.1 <span class="font-semibold">อุปกรณ์ของวงดนตรีและระบบเสียงหน้างาน:</span> ผู้รับจ้างจะนำเครื่องดนตรีส่วนตัวมาเองตามรูปแบบวงที่ตกลง ส่วนระบบเครื่องเสียงหลัก (PA) ไมโครโฟน มอนิเตอร์เวที และอุปกรณ์ต่อพ่วงอื่นๆ ให้เป็นไปตามที่คู่สัญญาตกลงร่วมกันล่วงหน้า (หรือตามรายละเอียดในใบเสนอราคา / Technical Rider แนบท้าย)</p>
+                                <p class="pl-3">4.2 <span class="font-semibold">ความปลอดภัยของพื้นที่แสดงและระบบไฟฟ้า:</span> ผู้ว่าจ้างตกลงจัดเตรียมพื้นที่เวทีที่มั่นคงปลอดภัย ระบบไฟฟ้าที่ได้มาตรฐาน รวมถึงหลังคาหรือเต็นท์กันแดด/กันฝนที่เหมาะสมหากจัดงานกลางแจ้ง เพื่อความปลอดภัยของนักดนตรีและอุปกรณ์</p>
+                                <p class="pl-3">4.3 <span class="font-semibold">สิ่งอำนวยความสะดวกและสวัสดิการ:</span> ผู้ว่าจ้างตกลงอำนวยความสะดวกเรื่องพื้นที่พักคอยที่ปลอดภัยสำหรับเก็บอุปกรณ์ ที่จอดรถตามความเหมาะสม รวมถึงน้ำดื่มและอาหารรับรองสำหรับสมาชิกวงและทีมงานตามที่ตกลงกัน</p>
+                                <p class="pl-3">4.4 <span class="font-semibold">การประสานงานร่วมกับวงดนตรีหรือทีมงานอื่น:</span> หากในงานมีวงดนตรีหรือการแสดงอื่นร่วมเวที ผู้ว่าจ้างจะแจ้งให้ผู้รับจ้างทราบล่วงหน้าเพื่อวางแผนลำดับคิวและการสลับเซ็ตอุปกรณ์ (Changeover) ให้ราบรื่นและตรงตามเวลา</p>
+                            </div>
+
+                            <div>
+                                <div class="font-extrabold text-zinc-950">ข้อ 5. หน้าที่และความรับผิดชอบของผู้รับจ้าง (Band Obligations)</div>
+                                <p class="pl-3 mt-0.5">5.1 ผู้รับจ้างจะปฏิบัติหน้าที่ทำการแสดงด้วยความตั้งใจ รักษามาตรฐานทางดนตรี แต่งกายสุภาพเรียบร้อยหรือตามธีมงาน (Dress Code) ที่ตกลงร่วมกันล่วงหน้า</p>
+                                <p class="pl-3">5.2 ในกรณีที่สมาชิกคนใดคนหนึ่งของวงเกิดเหตุเจ็บป่วยกะทันหันหรือเหตุสุดวิสัยไม่สามารถเดินทางมาแสดงได้ ผู้รับจ้างมีสิทธิ์จัดหานักดนตรีทดแทนที่มีฝีมือและมาตรฐานทัดเทียมกันมาทำการแสดงแทนได้ โดยไม่ถือว่าเป็นการผิดสัญญา</p>
+                            </div>
+
+                            <div>
+                                <div class="font-extrabold text-zinc-950">ข้อ 6. การเลื่อนวันแสดง หรือการยกเลิกสัญญา (Postponement &amp; Cancellation)</div>
+                                <p class="pl-3 mt-0.5">6.1 <span class="font-bold">กรณีผู้ว่าจ้างขอยกเลิกงาน:</span> เงินมัดจำทั้งหมดที่ชำระแล้วในข้อ 2.2 ผู้รับจ้างขอสงวนสิทธิ์<span class="font-bold underline">ไม่คืนเงินมัดจำ</span>ทุกกรณี เพื่อชดเชยค่าเสียโอกาสในการรับงานอื่น นอกจากนี้ หากผู้ว่าจ้างแจ้งยกเลิกงานล่วงหน้าน้อยกว่า 14 วันก่อนวันแสดง ผู้ว่าจ้างตกลงชำระค่าชดเชยเพิ่มเติมให้ครบ 75% ของค่าจ้างสุทธิ และหากยกเลิกน้อยกว่า 7 วันก่อนวันแสดง ผู้ว่าจ้างตกลงชำระค่าจ้างเต็มจำนวน 100%</p>
+                                <p class="pl-3">6.2 <span class="font-bold">กรณีผู้ว่าจ้างขอเลื่อนวันแสดง:</span> ผู้ว่าจ้างต้องแจ้งเป็นลายลักษณ์อักษรล่วงหน้าไม่น้อยกว่า 14 วันก่อนวันแสดงเดิม โดยสามารถนำเงินมัดจำไปใช้กับวันแสดงใหม่ได้ 1 ครั้งภายในระยะเวลา 90 วัน ทั้งนี้ วันแสดงใหม่ต้องตรงกับวันที่ผู้รับจ้างยังมีคิวว่างอยู่เท่านั้น หากคิวไม่ว่างให้ถือเป็นการยกเลิกงานตามข้อ 6.1</p>
+                                <p class="pl-3">6.3 <span class="font-bold">กรณีผู้รับจ้างยกเลิกงานโดยไม่มีเหตุสุดวิสัย:</span> หากผู้รับจ้างไม่สามารถไปทำการแสดงได้โดยมิใช่ความผิดของผู้ว่าจ้างและมิใช่เหตุสุดวิสัย ผู้รับจ้างยินดีคืนเงินมัดจำที่ได้รับไปแล้วทั้งหมด 100% ให้แก่ผู้ว่าจ้างภายใน 7 วัน</p>
+                            </div>
+
+                            <div>
+                                <div class="font-extrabold text-zinc-950">ข้อ 7. เหตุสุดวิสัย ภัยธรรมชาติ ไฟฟ้าดับ และเหตุทะเลาะวิวาท (Force Majeure &amp; Safety)</div>
+                                <p class="pl-3 mt-0.5">7.1 หากผู้รับจ้างเดินทางถึงสถานที่จัดงานและพร้อมทำการแสดงแล้ว แต่ไม่สามารถเริ่มการแสดงได้หรือต้องยุติการแสดงกลางคัน อันเนื่องมาจากฝนตกหนัก พายุ ไฟฟ้าดับ ระบบเครื่องเสียงของสถานที่ขัดข้อง คำสั่งห้ามใช้เสียงของเจ้าหน้าที่รัฐ หรือเหตุการณ์ความไม่สงบ/ทะเลาะวิวาทภายในงาน ให้ถือว่าผู้รับจ้างได้ปฏิบัติหน้าที่ตามสัญญาครบถ้วนแล้ว และผู้ว่าจ้างยังคงต้องชำระค่าจ้างส่วนที่เหลือเต็มจำนวน</p>
+                                <p class="pl-3">7.2 หากเกิดเหตุการณ์รุนแรง ทะเลาะวิวาท ใช้อาวุธ หรือพฤติกรรมคุกคามที่เป็นอันตรายต่อชีวิต ร่างกาย หรือทรัพย์สินและเครื่องดนตรีของสมาชิกวง ผู้รับจ้างมีสิทธิ์หยุดการแสดงและเก็บอุปกรณ์ออกจากพื้นที่ได้ทันทีเพื่อความปลอดภัย โดยผู้ว่าจ้างยังคงต้องชำระค่าจ้างเต็มจำนวน และผู้ว่าจ้างตกลงรับผิดชอบค่าเสียหายต่อเครื่องดนตรีของผู้รับจ้างหากเกิดความเสียหายจากเหตุการณ์ในงาน</p>
+                            </div>
+                        </div>
+
+                        <!-- PAGE 3: IP Rights, Confidentiality, Governing Law & Signatures -->
+                        <div class="contract-page-break space-y-4 text-zinc-800 border-t border-dashed border-zinc-300 pt-4">
+                            <div class="flex justify-between items-center text-[11px] text-zinc-500 pb-1 border-b border-zinc-200">
+                                <span>สัญญาจ้างการแสดงดนตรีสด — วง ${state.bandName} (ต่อ)</span>
+                                <span>หน้าที่ 3</span>
+                            </div>
+
+                            <div class="space-y-2.5">
+                                <div>
+                                    <div class="font-extrabold text-zinc-950">ข้อ 8. สิทธิในภาพถ่าย เสียงบันทึกการแสดง และลิขสิทธิ์ (Media &amp; Intellectual Property)</div>
+                                    <p class="pl-3 mt-0.5">8.1 ผู้ว่าจ้างสามารถบันทึกภาพนิ่งและวิดีโอบรรยากาศการแสดงเพื่อใช้ประชาสัมพันธ์งานหรือเผยแพร่ในสื่อโซเชียลมีเดียได้โดยไม่แสวงหากำไรเชิงพาณิชย์โดยตรง (เช่น การจำหน่ายแผ่นบันทึกการแสดงหรือขายลิขสิทธิ์ถ่ายทอดสด) เว้นแต่จะได้รับความยินยอมเป็นลายลักษณ์อักษรจากผู้รับจ้าง</p>
+                                    <p class="pl-3">8.2 ผู้รับจ้างมีสิทธิ์นำภาพถ่ายและคลิปวิดีโอบรรยากาศการแสดงสดของวงในงานไปใช้เผยแพร่เป็นผลงาน (Portfolio) และประชาสัมพันธ์วงดนตรีในช่องทางต่างๆ ของวงได้</p>
+                                    <p class="pl-3">8.3 ค่าลิขสิทธิ์เพลง (ถ้ามี) สำหรับการจัดงานหรือเปิดเผยแพร่ต่อสาธารณชนภายในสถานที่จัดงาน เป็นหน้าที่และความรับผิดชอบของผู้ว่าจ้างหรือเจ้าของสถานที่จัดงานในการดำเนินการขออนุญาตให้ถูกต้องตามกฎหมาย</p>
+                                </div>
+
+                                <div>
+                                    <div class="font-extrabold text-zinc-950">ข้อ 9. ภาษีและค่าธรรมเนียม (Taxes &amp; Withholding Tax)</div>
+                                    <p class="pl-3 mt-0.5">9.1 กรณีผู้ว่าจ้างเป็นนิติบุคคลและมีการหักภาษี ณ ที่จ่าย (3% หรือตามอัตราที่กฎหมายกำหนด) ผู้ว่าจ้างต้องออกหนังสือรับรองการหักภาษี ณ ที่จ่ายในนามของ <span class="font-bold">${d.payeeFullName}</span> และส่งมอบให้แก่ผู้รับจ้างในวันชำระเงิน</p>
+                                </div>
+
+                                <div>
+                                    <div class="font-extrabold text-zinc-950">ข้อ 10. การแก้ไขเปลี่ยนแปลงสัญญาและการบอกกล่าว (Amendments &amp; Notices)</div>
+                                    <p class="pl-3 mt-0.5">10.1 การแก้ไข เพิ่มเติม หรือเปลี่ยนแปลงเงื่อนไขใดๆ ในสัญญาฉบับนี้ จะมีผลสมบูรณ์ก็ต่อเมื่อได้ทำเป็นลายลักษณ์อักษรและลงลายมือชื่อของคู่สัญญาทั้งสองฝ่ายไว้เป็นสำคัญ</p>
+                                    <p class="pl-3">10.2 สัญญาฉบับนี้อยู่ภายใต้บังคับและการตีความตามกฎหมายแห่งราชอาณาจักรไทย</p>
+                                </div>
+                            </div>
+
+                            <div style="background-color:#f8fafc; border-color:#cbd5e1;" class="p-3.5 rounded-xl border text-xs text-zinc-800">
+                                สัญญาฉบับนี้ทำขึ้นเป็นสองฉบับมีข้อความถูกต้องตรงกัน คู่สัญญาทั้งสองฝ่ายได้อ่านและเข้าใจข้อความในสัญญาฉบับนี้โดยตลอดดีแล้ว เห็นว่าถูกต้องตรงตามเจตนาทุกประการ จึงได้ลงลายมือชื่อไว้เป็นสำคัญต่อหน้าพยาน และต่างยึดถือไว้ฝ่ายละหนึ่งฉบับ
+                            </div>
+
+                            <div class="contract-no-break grid grid-cols-2 gap-6 pt-6 text-center text-xs text-zinc-900">
+                                <div class="space-y-8">
+                                    <div>
+                                        <div class="border-b border-zinc-500 mx-4 pt-6"></div>
+                                        <div class="mt-1.5">ลงชื่อ ....................................................... ผู้ว่าจ้าง</div>
+                                        <div class="font-bold mt-0.5">( ${d.clientName} )</div>
+                                        <div class="text-[11px] text-zinc-600">วันที่ ........../........../..........</div>
+                                    </div>
+                                    <div>
+                                        <div class="border-b border-zinc-500 mx-4 pt-6"></div>
+                                        <div class="mt-1.5">ลงชื่อ ....................................................... พยานฝ่ายผู้ว่าจ้าง</div>
+                                        <div class="mt-0.5">( ....................................................... )</div>
+                                    </div>
+                                </div>
+                                <div class="space-y-8">
+                                    <div>
+                                        <div class="border-b border-zinc-500 mx-4 pt-6"></div>
+                                        <div class="mt-1.5">ลงชื่อ ....................................................... ผู้รับจ้าง</div>
+                                        <div class="font-bold mt-0.5">( ${d.payeeFullName} )</div>
+                                        <div class="text-[11px] text-zinc-600">ตัวแทนวงดนตรี ${state.bandName}</div>
+                                        <div class="text-[11px] text-zinc-600">วันที่ ........../........../..........</div>
+                                    </div>
+                                    <div>
+                                        <div class="border-b border-zinc-500 mx-4 pt-6"></div>
+                                        <div class="mt-1.5">ลงชื่อ ....................................................... พยานฝ่ายผู้รับจ้าง</div>
+                                        <div class="mt-0.5">( ....................................................... )</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            if (docType === 'invoice') {
+                area.innerHTML = `
+                    <div style="background-color:#ffffff; color:#111827;" class="space-y-4">
+                        <div class="flex justify-between items-start border-b border-zinc-200 pb-3">
+                            <div>
+                                <div class="text-lg font-extrabold text-zinc-900">${state.bandName}</div>
+                                <div class="text-xs text-zinc-600">ใบแจ้งหนี้ / ใบวางบิล (INVOICE)</div>
+                            </div>
+                            <div class="text-right">
+                                <span style="background-color:#fee2e2; color:#991b1b;" class="px-2.5 py-1 rounded font-bold text-xs">INVOICE</span>
+                                <div class="text-xs text-zinc-600 mt-1">วันที่แสดง: ${d.eventDate}</div>
+                            </div>
+                        </div>
+                        <div style="background-color:#f8fafc; border-color:#e2e8f0;" class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl border text-xs">
+                            <div>
+                                <div class="text-[11px] font-bold text-zinc-500 uppercase">เรียกเก็บจาก (ผู้ว่าจ้าง)</div>
+                                <div class="font-bold text-zinc-900 mt-0.5">${d.clientName}</div>
+                                <div class="text-zinc-600">เลขผู้เสียภาษี: ${d.taxId}</div>
+                                <div class="text-zinc-600">ที่อยู่: ${d.address}</div>
+                            </div>
+                            <div>
+                                <div class="text-[11px] font-bold text-zinc-500 uppercase">รายละเอียดงาน</div>
+                                <div class="font-bold text-zinc-900 mt-0.5">${d.eventName}</div>
+                                <div class="text-zinc-600">วัน-เวลา: ${d.eventDate} (${d.eventTime})</div>
+                            </div>
+                        </div>
+                        ${buildDocLineItemsTableHTML(d)}
+                        <div style="background-color:#ecfdf5; border-color:#a7f3d0;" class="p-3.5 rounded-xl border text-xs space-y-1 text-zinc-900">
+                            <div class="font-extrabold text-emerald-900">ข้อมูลบัญชีสำหรับโอนชำระเงิน (ทีม ${state.bandName})</div>
+                            <div>ชื่อ-นามสกุลผู้รับเงิน: <span class="font-bold">${d.payeeFullName}</span></div>
+                            <div>ธนาคาร: <span class="font-bold">${d.payeeBankName}</span> | เลขที่บัญชี: <span class="font-mono font-extrabold text-sm">${d.payeeBankAccount}</span></div>
+                        </div>
+                        <div class="pt-4 text-right text-xs text-zinc-800">
+                            <div>ผู้วางบิล / ผู้รับเงิน: <span class="font-bold">${d.payeeFullName}</span> (วง ${state.bandName})</div>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            if (docType === 'receipt') {
+                area.innerHTML = `
+                    <div style="background-color:#ffffff; color:#111827;" class="space-y-4">
+                        <div class="flex justify-between items-start border-b border-zinc-200 pb-3">
+                            <div>
+                                <div class="text-lg font-extrabold text-zinc-900">${state.bandName}</div>
+                                <div class="text-xs text-zinc-600">ใบเสร็จรับเงิน (RECEIPT)</div>
+                            </div>
+                            <div class="text-right">
+                                <span style="background-color:#dcfce7; color:#166534;" class="px-2.5 py-1 rounded font-bold text-xs">RECEIPT</span>
+                                <div class="text-xs text-zinc-600 mt-1">วันที่แสดง: ${d.eventDate}</div>
+                            </div>
+                        </div>
+                        <div style="background-color:#f8fafc; border-color:#e2e8f0;" class="p-3 rounded-xl border text-xs space-y-1">
+                            <div>ได้รับเงินจาก: <span class="font-bold text-zinc-900">${d.clientName}</span> (เลขผู้เสียภาษี: ${d.taxId})</div>
+                            <div>ที่อยู่: <span class="text-zinc-700">${d.address}</span></div>
+                            <div>งานแสดง: <span class="font-bold text-zinc-900">${d.eventName}</span> (${d.eventDate} • ${d.eventTime})</div>
+                        </div>
+                        ${buildDocLineItemsTableHTML(d)}
+                        <div class="pt-4 flex justify-between items-end text-xs text-zinc-800">
+                            <div>โอนเข้าบัญชี: ${d.payeeBankName} (${d.payeeBankAccount})</div>
+                            <div class="text-center">
+                                <div class="border-b border-zinc-400 w-44 pb-4"></div>
+                                <div class="mt-1">ผู้รับเงิน: <span class="font-bold">${d.payeeFullName}</span></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // Default: Quotation
             area.innerHTML = `
                 <div style="background-color:#ffffff; color:#111827;" class="space-y-4">
                     <div class="flex justify-between items-start border-b border-zinc-200 pb-4">
@@ -2551,36 +2922,7 @@
                             <div class="text-zinc-600">วัน-เวลา: ${d.eventDate} (${d.eventTime})</div>
                         </div>
                     </div>
-                    <table class="w-full text-left border-collapse text-xs text-zinc-800">
-                        <thead>
-                            <tr class="border-b border-zinc-300 text-zinc-700">
-                                <th class="py-2">รายการ</th>
-                                <th class="py-2 text-right">จำนวนเงิน (บาท)</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-zinc-200">
-                            <tr>
-                                <td class="py-2 text-zinc-900">ค่าแสดงดนตรีสด (${d.eventName})</td>
-                                <td class="py-2 text-right font-semibold text-zinc-900">${d.baseFee.toLocaleString()}</td>
-                            </tr>
-                            ${docExtraItems.map((ex) => `
-                                <tr>
-                                    <td class="py-2 text-zinc-900">${ex.label || 'รายการเพิ่มเติม'}</td>
-                                    <td class="py-2 text-right font-semibold text-zinc-900">${Number(ex.amount || 0).toLocaleString()}</td>
-                                </tr>
-                            `).join('')}
-                        </tbody>
-                    </table>
-                    <div style="background-color:#f4f4f5;" class="p-3 rounded-xl space-y-1 text-xs text-zinc-800">
-                        <div class="flex justify-between"><span>รวมเป็นเงิน</span><span>฿${d.subTotal.toLocaleString()}</span></div>
-                        ${d.vatEnabled ? `<div class="flex justify-between"><span>ภาษีมูลค่าเพิ่ม 7%</span><span>฿${d.vatAmount.toLocaleString()}</span></div>` : ''}
-                        <div class="flex justify-between font-extrabold text-sm text-zinc-950 pt-1 border-t border-zinc-300">
-                            <span>ยอดรวมสุทธิ</span><span>฿${d.grandTotal.toLocaleString()}</span>
-                        </div>
-                        <div class="flex justify-between text-emerald-700 font-semibold">
-                            <span>มัดจำจองคิว (${d.depositPct}%)</span><span>฿${d.depositAmount.toLocaleString()}</span>
-                        </div>
-                    </div>
+                    ${buildDocLineItemsTableHTML(d)}
                 </div>
             `;
         }
@@ -3348,6 +3690,24 @@
                 sel.value = curVal;
             }
 
+            const payeeSel = document.getElementById('doc-payee-member-select');
+            if (payeeSel) {
+                const curPayee = payeeSel.value;
+                payeeSel.innerHTML = state.members.length
+                    ? state.members.map((m) => {
+                        const fullName = m.fullName || m.name || '';
+                        const nick = m.nickname ? ` (${m.nickname})` : '';
+                        const bankInfo = m.bankName ? ` • ${m.bankName} ${m.bankAccount || ''}` : '';
+                        return `<option value="${m.id}">${fullName}${nick}${bankInfo}</option>`;
+                    }).join('')
+                    : '<option value="">-- ยังไม่มีสมาชิกในระบบ (ไปเพิ่มในแท็บ สมาชิก & Rider) --</option>';
+                if (curPayee && state.members.some((m) => m.id === curPayee)) {
+                    payeeSel.value = curPayee;
+                } else if (state.members.length) {
+                    payeeSel.value = state.members[0].id;
+                }
+            }
+
             renderContractDocument();
 
             const trackerEl = document.getElementById('documents-tracker-list');
@@ -3358,6 +3718,7 @@
                             <div>
                                 <div class="text-sm font-bold text-white">${rec.eventName} — ${rec.clientName}</div>
                                 <div class="text-xs text-zinc-400">วันที่ ${rec.eventDate} • ยอดสุทธิ ฿${Number(rec.grandTotal || 0).toLocaleString()}</div>
+                                ${rec.payeeFullName ? `<div class="text-[11px] text-amber-300 mt-0.5">ผู้รับเงินทีม: ${rec.payeeFullName} (${rec.payeeBankName || '-'} ${rec.payeeBankAccount || ''})</div>` : ''}
                             </div>
                         </div>
                         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
