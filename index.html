@@ -273,7 +273,7 @@
                     </div>
 
                     <button type="button" id="btn-toggle-calendar-time" onclick="toggleCalendarTimeDisplay()" class="px-2.5 sm:px-3 py-2 rounded-xl bg-amber-400/15 border border-amber-400/35 text-xs font-semibold text-amber-300 transition flex items-center gap-1" title="เปิด/ปิด การแสดงเวลาเล่นในช่องวันที่บนปฏิทิน">
-                        <i data-lucide="clock" class="w-3.5 h-3.5"></i> <span class="hidden sm:inline">เวลา</span>
+                        <i data-lucide="clock" class="w-3.5 h-3.5"></i> <span id="calendar-time-btn-label">แสดงเวลา</span>
                     </button>
 
                     <button onclick="openVenueModal()" class="px-2.5 sm:px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white flex items-center gap-1 transition">
@@ -312,6 +312,9 @@
                     <div class="text-sky-400">ส</div>
                 </div>
                 <div id="calendar-grid" class="grid grid-cols-7 gap-1 sm:gap-2"></div>
+
+                <!-- Selected Day Mobile-Friendly Detail Drawer -->
+                <div id="calendar-selected-day-panel" class="mt-3 sm:mt-4 pt-3 sm:pt-4 border-t border-white/10 space-y-2.5"></div>
             </div>
 
             <!-- Card List View -->
@@ -1044,6 +1047,7 @@
             scheduleViewMode: 'calendar',
             financeViewMode: 'cards',
             showCalendarTime: true,
+            selectedCalendarDate: formatDateISO(new Date()),
             currentMonthDate: new Date(),
             songReadyFilter: 'all',
             regularVenues: [
@@ -1522,7 +1526,17 @@
         function changeMonth(delta) {
             const d = state.currentMonthDate;
             state.currentMonthDate = new Date(d.getFullYear(), d.getMonth() + delta, 1);
+            const y = state.currentMonthDate.getFullYear();
+            const m = String(state.currentMonthDate.getMonth() + 1).padStart(2, '0');
+            if (!state.selectedCalendarDate || !state.selectedCalendarDate.startsWith(`${y}-${m}`)) {
+                state.selectedCalendarDate = `${y}-${m}-01`;
+            }
             renderAll();
+        }
+
+        function selectCalendarDate(dateStr) {
+            state.selectedCalendarDate = dateStr;
+            renderSchedule();
         }
 
         function setScheduleView(mode) {
@@ -1545,6 +1559,7 @@
         function toggleCalendarTimeDisplay() {
             state.showCalendarTime = !state.showCalendarTime;
             renderSchedule();
+            showToast(state.showCalendarTime ? 'แสดงเวลาเล่นในปฏิทินแล้ว' : 'ซ่อนเวลาเล่นในปฏิทินแล้ว');
         }
 
         // Venue CRUD
@@ -2256,6 +2271,17 @@
             const month = state.currentMonthDate.getMonth();
             document.getElementById('calendar-month-label').textContent = `${THAI_MONTHS[month]} ${year}`;
 
+            const timeBtn = document.getElementById('btn-toggle-calendar-time');
+            const timeBtnLabel = document.getElementById('calendar-time-btn-label');
+            if (timeBtn) {
+                timeBtn.className = state.showCalendarTime
+                    ? 'px-2.5 sm:px-3 py-2 rounded-xl bg-amber-400/20 border border-amber-400/45 text-xs font-semibold text-amber-300 transition flex items-center gap-1'
+                    : 'px-2.5 sm:px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-xs font-semibold text-zinc-400 hover:text-white transition flex items-center gap-1';
+            }
+            if (timeBtnLabel) {
+                timeBtnLabel.textContent = state.showCalendarTime ? 'ซ่อนเวลา' : 'แสดงเวลา';
+            }
+
             const isCards = state.scheduleViewMode === 'cards';
             document.getElementById('schedule-calendar-wrapper').classList.toggle('hidden', isCards);
             document.getElementById('schedule-cards-wrapper').classList.toggle('hidden', !isCards);
@@ -2265,6 +2291,10 @@
             const firstDow = new Date(year, month, 1).getDay();
             const daysInMonth = new Date(year, month + 1, 0).getDate();
             const todayStr = formatDateISO(new Date());
+            const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}`;
+            if (!state.selectedCalendarDate || !state.selectedCalendarDate.startsWith(monthPrefix)) {
+                state.selectedCalendarDate = todayStr.startsWith(monthPrefix) ? todayStr : `${monthPrefix}-01`;
+            }
 
             for (let i = 0; i < firstDow; i++) {
                 const blank = document.createElement('div');
@@ -2276,17 +2306,29 @@
                 const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
                 const dayEvents = getEventsForDate(dateStr);
                 const isToday = dateStr === todayStr;
+                const isSelected = dateStr === state.selectedCalendarDate;
 
                 const cell = document.createElement('div');
-                cell.className = `calendar-cell rounded-xl p-1 sm:p-2 border transition cursor-pointer flex flex-col justify-between ${isToday ? 'bg-amber-500/10 border-amber-400/50' : 'bg-surface-800/80 border-white/5 hover:border-white/20'}`;
+                cell.className = `calendar-cell rounded-xl p-1 sm:p-2 border transition cursor-pointer flex flex-col justify-between ${
+                    isSelected
+                        ? 'bg-amber-500/15 border-amber-400 ring-1 ring-amber-400/50'
+                        : (isToday ? 'bg-amber-500/10 border-amber-400/40' : 'bg-surface-800/80 border-white/5 hover:border-white/20')
+                }`;
                 cell.onclick = (e) => {
                     if (e.target.closest('.event-chip')) return;
-                    openGigModal(null, dateStr);
+                    if (isSelected) {
+                        openGigModal(null, dateStr);
+                    } else {
+                        selectCalendarDate(dateStr);
+                    }
                 };
 
                 const header = document.createElement('div');
                 header.className = 'flex items-center justify-between mb-1';
-                header.innerHTML = `<span class="text-[11px] sm:text-xs font-bold ${isToday ? 'text-amber-300' : 'text-zinc-300'}">${day}</span>`;
+                header.innerHTML = `
+                    <span class="text-[11px] sm:text-xs font-bold ${isSelected || isToday ? 'text-amber-300' : 'text-zinc-300'}">${day}</span>
+                    ${dayEvents.length ? `<span class="sm:hidden w-1.5 h-1.5 rounded-full ${dayEvents.some((x) => isGigUnconfirmedEvent(x)) ? 'bg-rose-400' : 'bg-amber-400'}"></span>` : ''}
+                `;
                 cell.appendChild(header);
 
                 const list = document.createElement('div');
@@ -2303,18 +2345,69 @@
                                 : (ev.type === 'sub'
                                     ? 'bg-emerald-400/20 text-emerald-200 border-emerald-400/30'
                                     : 'bg-sky-400/20 text-sky-200 border-sky-400/30')));
-                    chip.className = `event-chip px-1 sm:px-1.5 py-0.5 sm:py-1 rounded-md border text-[9px] sm:text-[11px] leading-tight truncate ${colorCls}`;
-                    chip.textContent = unconfirmed
-                        ? `[ยังไม่คอนเฟิร์ม] ${ev.title}`
-                        : `${ev.title} (${normalizePiecesCount(ev.pieces)}ช)`;
+                    chip.className = `event-chip px-1 sm:px-1.5 py-0.5 sm:py-1 rounded-md border text-[9px] sm:text-[11px] leading-tight ${colorCls}`;
+                    const shortTime = (ev.time || '').split('-')[0].trim();
+                    chip.innerHTML = `
+                        <div class="truncate font-semibold">${unconfirmed ? `[ยังไม่คอนเฟิร์ม] ${ev.title}` : `${ev.title} (${normalizePiecesCount(ev.pieces)}ช)`}</div>
+                        ${state.showCalendarTime && ev.time ? `<div class="text-[8px] sm:text-[10px] opacity-85 truncate mt-0.5"><span class="sm:hidden">${shortTime}</span><span class="hidden sm:inline">${ev.time}</span></div>` : ''}
+                    `;
                     chip.onclick = (e) => {
                         e.stopPropagation();
+                        selectCalendarDate(dateStr);
                         openGigModal(ev);
                     };
                     list.appendChild(chip);
                 });
                 cell.appendChild(list);
                 grid.appendChild(cell);
+            }
+
+            // Render Selected Day Detail Panel below Calendar (Great for Mobile)
+            const selectedPanel = document.getElementById('calendar-selected-day-panel');
+            if (selectedPanel) {
+                const selDate = state.selectedCalendarDate;
+                const [sy, sm, sd] = selDate.split('-').map(Number);
+                const selDayName = THAI_DAYS[new Date(sy, sm - 1, sd).getDay()];
+                const selEvents = getEventsForDate(selDate);
+                selectedPanel.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <div>
+                            <div class="text-xs font-bold text-amber-300">รายละเอียดวันที่ ${sd} ${THAI_MONTHS[sm - 1]} ${sy} (วัน${selDayName})</div>
+                            <div class="text-[11px] text-zinc-400">${selEvents.length ? `มีทั้งหมด ${selEvents.length} คิวงาน — แตะที่รายการเพื่อแก้ไข/ลบ` : 'ไม่มีคิวงานในวันนี้'}</div>
+                        </div>
+                        <button type="button" onclick="openGigModal(null, '${selDate}')" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-bold flex items-center gap-1 shrink-0 transition">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> เพิ่มคิววันนี้
+                        </button>
+                    </div>
+                    ${selEvents.length ? `
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            ${selEvents.map((ev) => {
+                                const unconfirmed = isGigUnconfirmedEvent(ev);
+                                const pieces = normalizePiecesCount(ev.pieces);
+                                return `
+                                    <div data-sel-ev-id="${ev.id}" class="sel-day-ev-card p-3 rounded-xl border cursor-pointer transition flex items-center justify-between gap-2.5 ${unconfirmed ? 'bg-rose-500/15 border-rose-500/45' : 'bg-surface-800 border-white/10 hover:border-amber-400/40'}">
+                                        <div class="min-w-0 space-y-0.5">
+                                            <div class="flex items-center gap-1.5 flex-wrap">
+                                                <span class="text-sm font-bold ${unconfirmed ? 'text-rose-200' : 'text-white'} truncate">${ev.title}</span>
+                                                ${unconfirmed ? '<span class="px-1.5 py-0.5 rounded bg-rose-500/30 text-rose-200 text-[10px] font-bold">ยังไม่คอนเฟิร์ม</span>' : ''}
+                                            </div>
+                                            <div class="text-xs text-amber-300 font-medium flex items-center gap-1">
+                                                <i data-lucide="clock" class="w-3 h-3"></i> ${ev.time || 'ไม่ระบุเวลา'} • ${pieces} ชิ้น
+                                            </div>
+                                        </div>
+                                        <div class="text-right shrink-0">
+                                            <div class="text-xs font-extrabold ${unconfirmed ? 'text-rose-300' : 'text-emerald-400'}">฿${Number(ev.pay || 0).toLocaleString()}</div>
+                                            <div class="text-[10px] text-zinc-400">แตะเพื่อแก้</div>
+                                        </div>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    ` : ''}
+                `;
+                selectedPanel.querySelectorAll('.sel-day-ev-card').forEach((cardEl, idx) => {
+                    cardEl.onclick = () => openGigModal(selEvents[idx]);
+                });
             }
 
             const cardsEl = document.getElementById('schedule-cards-wrapper');
