@@ -73,26 +73,87 @@
             border-radius: 9999px;
         }
         @media print {
+            @page {
+                size: A4 portrait;
+                margin: 12mm;
+            }
+            html, body {
+                background: #ffffff !important;
+                background-color: #ffffff !important;
+                color: #111827 !important;
+                color-scheme: light !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
             body * {
                 visibility: hidden;
             }
-            #print-area, #print-area * {
-                visibility: visible;
+            body.printing-rider #tech-rider-preview,
+            body.printing-rider #tech-rider-preview * {
+                visibility: visible !important;
             }
-            #print-area {
+            body.printing-rider #tech-rider-preview {
                 position: fixed;
                 inset: 0;
                 width: 100%;
-                min-height: 100vh;
                 background: #ffffff !important;
+                background-color: #ffffff !important;
                 color: #111827 !important;
-                padding: 20px 24px !important;
+                padding: 16px 20px !important;
+                margin: 0 !important;
+                border: none !important;
+                border-radius: 0 !important;
+                box-shadow: none !important;
+                z-index: 99999;
+            }
+            body:not(.printing-rider) header,
+            body:not(.printing-rider) nav,
+            body:not(.printing-rider) #toast-box,
+            body:not(.printing-rider) .tab-panel:not(#tab-documents),
+            body:not(.printing-rider) #tab-documents > :not(.lg\:grid-cols-12),
+            body:not(.printing-rider) #tab-documents .lg\:col-span-5,
+            body:not(.printing-rider) #tab-documents .lg\:col-span-7 > :not(#print-area) {
+                display: none !important;
+            }
+            body:not(.printing-rider) main,
+            body:not(.printing-rider) #tab-documents,
+            body:not(.printing-rider) #tab-documents .lg\:grid-cols-12,
+            body:not(.printing-rider) #tab-documents .lg\:col-span-7 {
+                display: block !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            body:not(.printing-rider) #print-area,
+            body:not(.printing-rider) #print-area * {
+                visibility: visible !important;
+            }
+            body:not(.printing-rider) #print-area {
+                position: static !important;
+                width: 100% !important;
+                height: auto !important;
+                min-height: 0 !important;
+                background: #ffffff !important;
+                background-color: #ffffff !important;
+                color: #111827 !important;
+                padding: 8px 12px !important;
                 margin: 0 !important;
                 border: none !important;
                 border-radius: 0 !important;
                 box-shadow: none !important;
                 overflow: visible !important;
+                page-break-inside: avoid;
+                break-inside: avoid;
             }
+        }
+        .paper-light-locked {
+            color-scheme: light !important;
+            background: #ffffff !important;
+            background-color: #ffffff !important;
+            color: #111827 !important;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
         }
     </style>
 </head>
@@ -536,8 +597,11 @@
 
             <!-- Live Tech Rider Infographic Preview -->
             <div class="glass-card rounded-2xl p-4 sm:p-6 space-y-4">
-                <h3 class="text-sm font-bold text-zinc-300">ตัวอย่าง Tech Rider (Infographic)</h3>
-                <div id="tech-rider-preview" class="rounded-2xl bg-gradient-to-br from-slate-900 via-zinc-900 to-slate-950 border border-white/15 p-4 sm:p-6 text-zinc-100 space-y-5"></div>
+                <div class="flex items-center justify-between gap-2">
+                    <h3 class="text-sm font-bold text-zinc-300">ตัวอย่าง Tech Rider (Infographic — พื้นหลังขาวมาตรฐาน)</h3>
+                    <span class="text-[11px] text-zinc-400">ล็อคกระดาษสีขาวเสมอ</span>
+                </div>
+                <div id="tech-rider-preview" style="background-color:#ffffff; color:#111827; color-scheme:light;" class="paper-light-locked rounded-2xl border border-zinc-200 p-4 sm:p-6 shadow-xl space-y-5"></div>
             </div>
         </section>
 
@@ -625,12 +689,12 @@
                 <!-- Document Live Paper Preview -->
                 <div class="lg:col-span-7 space-y-3">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-semibold text-zinc-400">ตัวอย่างเอกสาร</span>
+                        <span class="text-xs font-semibold text-zinc-400">ตัวอย่างเอกสาร (ล็อคพื้นหลังสีขาวเสมอ)</span>
                         <button type="button" onclick="printContractDocument()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white flex items-center gap-1.5">
                             <i data-lucide="printer" class="w-3.5 h-3.5 text-amber-400"></i> พิมพ์ / PDF
                         </button>
                     </div>
-                    <div id="print-area" class="rounded-2xl bg-white text-zinc-900 p-5 sm:p-7 shadow-xl space-y-4 text-xs sm:text-sm"></div>
+                    <div id="print-area" style="background-color:#ffffff; color:#111827; color-scheme:light;" class="paper-light-locked rounded-2xl border border-zinc-200 p-5 sm:p-7 shadow-xl space-y-4 text-xs sm:text-sm"></div>
                 </div>
             </div>
 
@@ -931,28 +995,63 @@
     </div>
 
     <!-- Modal: Add Member -->
-    <div id="member-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
-        <div class="glass-card rounded-2xl max-w-md w-full p-5 space-y-4">
+    <div id="member-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 backdrop-blur-sm overflow-y-auto">
+        <div class="glass-card rounded-2xl max-w-md w-full p-5 space-y-4 my-auto">
             <div class="flex items-center justify-between">
-                <h3 class="text-base font-bold text-white">เพิ่มสมาชิกวง</h3>
+                <h3 id="member-modal-title" class="text-base font-bold text-white">เพิ่มสมาชิกวง</h3>
                 <button onclick="closeModal('member-modal')" class="p-1 text-zinc-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
             </div>
             <form onsubmit="saveMember(event)" class="space-y-3">
-                <div>
-                    <label class="block text-xs text-zinc-400 mb-1">ชื่อ / ชื่อเล่น</label>
-                    <input type="text" id="member-name" required class="w-full bg-surface-800 border border-white/10 rounded-xl px-3 py-2 text-sm text-white">
+                <input type="hidden" id="member-edit-id">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs text-zinc-400 mb-1">ชื่อ - นามสกุล</label>
+                        <input type="text" id="member-fullname" required placeholder="เช่น นายสมชาย ใจดี" class="w-full bg-surface-800 border border-white/10 rounded-xl px-3 py-2 text-sm text-white">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-zinc-400 mb-1">ชื่อเล่น</label>
+                        <input type="text" id="member-nickname" required placeholder="เช่น ต้น" class="w-full bg-surface-800 border border-white/10 rounded-xl px-3 py-2 text-sm text-white">
+                    </div>
                 </div>
                 <div>
-                    <label class="block text-xs text-zinc-400 mb-1">ตำแหน่ง / เครื่องดนตรี</label>
-                    <input type="text" id="member-role" required placeholder="เช่น ร้องนำ / กีตาร์ / เบส / กลอง" class="w-full bg-surface-800 border border-white/10 rounded-xl px-3 py-2 text-sm text-white">
+                    <label class="block text-xs text-zinc-400 mb-1.5">ตำแหน่ง / เครื่องดนตรี (กดเลือกได้มากกว่า 1 ชิ้น)</label>
+                    <div class="grid grid-cols-2 gap-1.5">
+                        <label class="cursor-pointer"><input type="checkbox" name="member-instruments" value="ร้องนำ (Vocal)" class="peer sr-only"><span class="block px-2.5 py-2 rounded-xl bg-surface-800 border border-white/10 text-xs font-semibold text-zinc-300 peer-checked:bg-amber-400 peer-checked:text-zinc-950 peer-checked:font-bold transition">🎤 ร้องนำ (Vocal)</span></label>
+                        <label class="cursor-pointer"><input type="checkbox" name="member-instruments" value="กีตาร์ไฟฟ้า (Electric Guitar)" class="peer sr-only"><span class="block px-2.5 py-2 rounded-xl bg-surface-800 border border-white/10 text-xs font-semibold text-zinc-300 peer-checked:bg-amber-400 peer-checked:text-zinc-950 peer-checked:font-bold transition">🎸 กีตาร์ไฟฟ้า</span></label>
+                        <label class="cursor-pointer"><input type="checkbox" name="member-instruments" value="กีตาร์โปร่ง (Acoustic Guitar)" class="peer sr-only"><span class="block px-2.5 py-2 rounded-xl bg-surface-800 border border-white/10 text-xs font-semibold text-zinc-300 peer-checked:bg-amber-400 peer-checked:text-zinc-950 peer-checked:font-bold transition">🪕 กีตาร์โปร่ง</span></label>
+                        <label class="cursor-pointer"><input type="checkbox" name="member-instruments" value="เบสไฟฟ้า (Bass)" class="peer sr-only"><span class="block px-2.5 py-2 rounded-xl bg-surface-800 border border-white/10 text-xs font-semibold text-zinc-300 peer-checked:bg-amber-400 peer-checked:text-zinc-950 peer-checked:font-bold transition">🎸 เบสไฟฟ้า (Bass)</span></label>
+                        <label class="cursor-pointer"><input type="checkbox" name="member-instruments" value="กลองชุด / Percussion" class="peer sr-only"><span class="block px-2.5 py-2 rounded-xl bg-surface-800 border border-white/10 text-xs font-semibold text-zinc-300 peer-checked:bg-amber-400 peer-checked:text-zinc-950 peer-checked:font-bold transition">🥁 กลอง / Percussion</span></label>
+                        <label class="cursor-pointer"><input type="checkbox" name="member-instruments" value="คีย์บอร์ด / เปียโน (Keys)" class="peer sr-only"><span class="block px-2.5 py-2 rounded-xl bg-surface-800 border border-white/10 text-xs font-semibold text-zinc-300 peer-checked:bg-amber-400 peer-checked:text-zinc-950 peer-checked:font-bold transition">🎹 คีย์บอร์ด / เปียโน</span></label>
+                        <label class="cursor-pointer"><input type="checkbox" name="member-instruments" value="แซกโซโฟน / เครื่องเป่า" class="peer sr-only"><span class="block px-2.5 py-2 rounded-xl bg-surface-800 border border-white/10 text-xs font-semibold text-zinc-300 peer-checked:bg-amber-400 peer-checked:text-zinc-950 peer-checked:font-bold transition">🎷 แซกโซโฟน / เป่า</span></label>
+                        <label class="cursor-pointer"><input type="checkbox" name="member-instruments" value="ซาวด์ / มอนิเตอร์ (Sound)" class="peer sr-only"><span class="block px-2.5 py-2 rounded-xl bg-surface-800 border border-white/10 text-xs font-semibold text-zinc-300 peer-checked:bg-amber-400 peer-checked:text-zinc-950 peer-checked:font-bold transition">🎛️ ซาวด์ / มอนิเตอร์</span></label>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-xs text-zinc-400 mb-1">ธนาคาร</label>
+                        <select id="member-bank" class="w-full bg-surface-800 border border-white/10 rounded-xl px-3 py-2 text-xs sm:text-sm text-white">
+                            <option value="กสิกรไทย (KBank)">กสิกรไทย (KBank)</option>
+                            <option value="ไทยพาณิชย์ (SCB)">ไทยพาณิชย์ (SCB)</option>
+                            <option value="กรุงเทพ (BBL)">กรุงเทพ (BBL)</option>
+                            <option value="กรุงไทย (KTB)">กรุงไทย (KTB)</option>
+                            <option value="กรุงศรีอยุธยา (BAY)">กรุงศรีอยุธยา (BAY)</option>
+                            <option value="ทหารไทยธนชาต (ttb)">ทหารไทยธนชาต (ttb)</option>
+                            <option value="ออมสิน (GSB)">ออมสิน (GSB)</option>
+                            <option value="พร้อมเพย์ (PromptPay)">พร้อมเพย์ (PromptPay)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-zinc-400 mb-1">เลขที่บัญชี / พร้อมเพย์</label>
+                        <input type="text" id="member-bank-account" placeholder="เช่น 123-4-56789-0" class="w-full bg-surface-800 border border-white/10 rounded-xl px-3 py-2 text-sm text-white">
+                    </div>
                 </div>
                 <div>
-                    <label class="block text-xs text-zinc-400 mb-1">ความต้องการมอนิเตอร์ / ช่องสัญญาณ</label>
+                    <label class="block text-xs text-zinc-400 mb-1">ความต้องการมอนิเตอร์ / ช่องสัญญาณ (ถ้ามี)</label>
                     <input type="text" id="member-monitor" placeholder="เช่น In-Ear 1 ช่อง / ไมค์ร้อง 1 ตัว" class="w-full bg-surface-800 border border-white/10 rounded-xl px-3 py-2 text-sm text-white">
                 </div>
-                <div class="flex justify-end gap-2">
+                <div class="flex justify-end gap-2 pt-1">
                     <button type="button" onclick="closeModal('member-modal')" class="px-4 py-2 rounded-xl text-xs bg-white/5 text-zinc-300">ยกเลิก</button>
-                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-400 text-zinc-950">เพิ่มสมาชิก</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-400 text-zinc-950">บันทึกสมาชิก</button>
                 </div>
             </form>
         </div>
@@ -1085,10 +1184,12 @@
             currentMonthDate: new Date(),
             songReadyFilter: 'all',
             regularVenues: [
-                { id: 'v-1796776971530-0', name: 'THE MOMENT PATTAYA', dayOfWeek: 1, pay: 5500, pieces: 4, time: '20:00 - 21.45', active: true },
-                { id: 'v-1796777016181-0', name: 'THE MOMENT PATTAYA', dayOfWeek: 2, pay: 5500, pieces: 4, time: '20:30 - 22:00', active: true },
-                { id: 'v-1796777091352-0', name: 'YAKYAI', dayOfWeek: 3, pay: 6700, pieces: 4, time: '21:30 - 23:00', active: true },
-                { id: 'v-1796776992540-0', name: 'THE MOMENT PATTAYA', dayOfWeek: 5, pay: 5500, pieces: 4, time: '21:30 - 23:00', active: true }
+                { id: 'v-1796776971530-0', name: 'THE MOMENT PATTAYA', dayOfWeek: 1, pay: 5500, pieces: 5, time: '20:00 - 21.45', active: true },
+                { id: 'v-1796777016181-0', name: 'THE MOMENT PATTAYA', dayOfWeek: 2, pay: 5500, pieces: 5, time: '20:30 - 22:00', active: true },
+                { id: 'v-1796777091352-0', name: 'YAKYAI', dayOfWeek: 3, pay: 6600, pieces: 5, time: '21:30 - 23:00', active: true },
+                { id: 'v-1796817486294-0', name: 'HEAVEN', dayOfWeek: 4, pay: 3000, pieces: 3, time: '22:30 - 00:00', active: true },
+                { id: 'v-1796776992540-0', name: 'THE MOMENT PATTAYA', dayOfWeek: 5, pay: 5500, pieces: 5, time: '21:30 - 23:00', active: true },
+                { id: 'v-1796849043426-0', name: 'PREGO', dayOfWeek: 6, pay: 3000, pieces: 3, time: '18:30 - 21:30', active: true }
             ],
             venuePiecesMap: {},
             gigPiecesMap: {},
@@ -1096,36 +1197,18 @@
             recurringOverrides: {},
             oneOffGigs: [],
             songs: [
-                { id: 's1', title: 'วัดปะหล่ะ', artist: 'Test Me', key: 'E', bpm: 128, language: 'thai', era: '2020s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%9B%E0%B8%B0%E0%B8%AB%E0%B8%A5%E0%B9%88%E0%B8%B0-test-me' },
                 { id: 's2', title: 'Treasure', artist: 'Bruno Mars', key: 'Ab', bpm: 116, language: 'international', era: '2010s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/treasure' },
-                { id: 's3', title: 'Dreams', artist: 'Fleetwood Mac', key: 'F', bpm: 120, language: 'international', era: '70s-80s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/dreams' },
-                { id: 's4', title: 'Wonderwall', artist: 'Oasis', key: 'F#m', bpm: 87, language: 'international', era: '90s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/wonderwall' },
-                { id: 's5', title: 'Mr. Brightside', artist: 'The Killers', key: 'Db', bpm: 148, language: 'international', era: '2000s', ready: false, inBusk: true, buskUrl: 'https://busk.town/songs/mr-brightside' },
-                { id: 's6', title: 'Locked Out of Heaven', artist: 'Bruno Mars', key: 'Dm', bpm: 144, language: 'international', era: '2010s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/locked-out-of-heaven' },
-                { id: 's7', title: 'ค่ำคืนที่แสนพิเศษ', artist: 'Scrubb', key: 'G', bpm: 94, language: 'thai', era: '2000s', ready: true, inBusk: false, buskUrl: '' },
-                { id: 's8', title: 'Take On Me', artist: 'a-ha', key: 'Bm', bpm: 169, language: 'international', era: '70s-80s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/take-on-me' },
                 { id: 's9', title: 'Yellow', artist: 'Coldplay', key: 'B', bpm: 87, language: 'international', era: '2000s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/yellow' },
                 { id: 's10', title: 'ซ่อนกลิ่น', artist: 'Palmy', key: 'C#m', bpm: 82, language: 'thai', era: '2010s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/%E0%B8%8B%E0%B9%88%E0%B8%AD%E0%B8%99%E0%B8%81%E0%B8%A5%E0%B8%B4%E0%B9%88%E0%B8%99' },
-                { id: 's11', title: 'Uptown Funk', artist: 'Mark Ronson ft. Bruno Mars', key: 'Dm', bpm: 115, language: 'international', era: '2010s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/uptown-funk' },
-                { id: 's12', title: 'Billie Jean', artist: 'Michael Jackson', key: 'F#m', bpm: 117, language: 'international', era: '70s-80s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/billie-jean' },
-                { id: 's13', title: 'Smells Like Teen Spirit', artist: 'Nirvana', key: 'Fm', bpm: 117, language: 'international', era: '90s', ready: false, inBusk: true, buskUrl: 'https://busk.town/songs/smells-like-teen-spirit' },
                 { id: 's14', title: 'โต๊ะริม', artist: 'Nont Tanont', key: 'A', bpm: 102, language: 'thai', era: '2020s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/%E0%B9%82%E0%B8%95%E0%B9%8A%E0%B8%B0%E0%B8%A3%E0%B8%B4%E0%B8%A1-melt' },
-                { id: 's15', title: 'Seven Nation Army', artist: 'The White Stripes', key: 'Em', bpm: 124, language: 'international', era: '2000s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/seven-nation-army' },
-                { id: 's16', title: 'Levitating', artist: 'Dua Lipa', key: 'Bm', bpm: 103, language: 'international', era: '2020s', ready: true, inBusk: false, buskUrl: '' },
-                { id: 's17', title: 'พิจารณา', artist: 'Tilly Birds', key: 'F#m', bpm: 92, language: 'thai', era: '2020s', ready: true, inBusk: false, buskUrl: '' },
-                { id: 's18', title: 'I Want It That Way', artist: 'Backstreet Boys', key: 'A', bpm: 99, language: 'international', era: '90s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/i-want-it-that-way' },
                 { id: 's19', title: 'Dancing Queen', artist: 'ABBA', key: 'A', bpm: 101, language: 'international', era: '70s-80s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/dancing-queen' },
-                { id: 's20', title: 'ฉลามชอบงับคุณ', artist: 'IIVY B x BONNADOL', key: 'Bb', bpm: 118, language: 'thai', era: '2020s', ready: false, inBusk: true, buskUrl: 'https://busk.town/songs/%E0%B8%89%E0%B8%A5%E0%B8%B2%E0%B8%A1%E0%B8%8A%E0%B8%AD%E0%B8%9A%E0%B8%87%E0%B8%B1%E0%B8%9A%E0%B8%84%E0%B8%B8%E0%B8%93' },
-                { id: 's21', title: 'Viva La Vida', artist: 'Coldplay', key: 'Ab', bpm: 138, language: 'international', era: '2000s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/viva-la-vida' },
-                { id: 's22', title: 'Cruel Summer', artist: 'Taylor Swift', key: 'A', bpm: 170, language: 'international', era: '2010s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/cruel-summer' },
                 { id: 's23', title: 'ดาวหางฮัลเลย์', artist: 'Slot Machine', key: 'Eb', bpm: 126, language: 'thai', era: '2010s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/%E0%B8%94%E0%B8%B2%E0%B8%A7%E0%B8%AB%E0%B8%B2%E0%B8%87%E0%B8%AE%E0%B8%B1%E0%B8%A5%E0%B9%80%E0%B8%A5%E0%B8%A2%E0%B9%8C-halley-s-comet' },
                 { id: 's24', title: 'Creep', artist: 'Radiohead', key: 'G', bpm: 92, language: 'international', era: '90s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/creep' },
-                { id: 's25', title: 'Hotel California', artist: 'Eagles', key: 'Bm', bpm: 75, language: 'international', era: '70s-80s', ready: false, inBusk: true, buskUrl: 'https://busk.town/songs/hotel-california' },
+                { id: 's16', title: 'Levitating', artist: 'Dua Lipa', key: 'Am', bpm: 103, language: 'international', era: '2020s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/levitating-audio' },
+                { id: 's4', title: 'Wonderwall', artist: 'Oasis', key: 'C', bpm: 87, language: 'international', era: '90s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/wonderwall' },
+                { id: 's1', title: 'วัดปะหล่ะ', artist: 'Test Me', key: 'E', bpm: 128, language: 'thai', era: '2020s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%9B%E0%B8%B0%E0%B8%AB%E0%B8%A5%E0%B9%88%E0%B8%B0-test-me' },
                 { id: 's26', title: 'Flowers', artist: 'Miley Cyrus', key: 'Am', bpm: 118, language: 'international', era: '2020s', ready: true, inBusk: false, buskUrl: '' },
-                { id: 's27', title: 'กอดความเหงา', artist: 'Bowkylion', key: 'F', bpm: 88, language: 'thai', era: '2020s', ready: true, inBusk: false, buskUrl: '' },
-                { id: 's28', title: 'Hey Ya!', artist: 'OutKast', key: 'G', bpm: 160, language: 'international', era: '2000s', ready: true, inBusk: false, buskUrl: '' },
-                { id: 's29', title: 'Rolling in the Deep', artist: 'Adele', key: 'Cm', bpm: 105, language: 'international', era: '2010s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/rolling-in-the-deep' },
-                { id: 's30', title: 'พี่ชอบหนูที่สุดเลย', artist: 'Ponchet', key: 'C', bpm: 110, language: 'thai', era: '2020s', ready: true, inBusk: false, buskUrl: '' }
+                { id: 's29', title: 'Rolling in the Deep', artist: 'Adele', key: 'Cm', bpm: 105, language: 'international', era: '2010s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/rolling-in-the-deep' }
             ],
             members: [],
             gear: [
@@ -1211,8 +1294,34 @@
                     venuePiecesMap: state.venuePiecesMap,
                     gigPiecesMap: state.gigPiecesMap,
                     recurringOverrides: state.recurringOverrides,
-                    pausedRecurringKeys: state.pausedRecurringKeys
+                    pausedRecurringKeys: state.pausedRecurringKeys,
+                    membersCache: state.members
                 }));
+            } catch (_) {}
+        }
+
+        function loadScheduleMetaCache() {
+            try {
+                const raw = localStorage.getItem(LOCAL_META_STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object') {
+                    if (parsed.venuePiecesMap && typeof parsed.venuePiecesMap === 'object') {
+                        state.venuePiecesMap = parsed.venuePiecesMap;
+                    }
+                    if (parsed.gigPiecesMap && typeof parsed.gigPiecesMap === 'object') {
+                        state.gigPiecesMap = parsed.gigPiecesMap;
+                    }
+                    if (parsed.recurringOverrides && typeof parsed.recurringOverrides === 'object') {
+                        state.recurringOverrides = parsed.recurringOverrides;
+                    }
+                    if (Array.isArray(parsed.pausedRecurringKeys)) {
+                        state.pausedRecurringKeys = parsed.pausedRecurringKeys;
+                    }
+                    if (Array.isArray(parsed.membersCache) && parsed.membersCache.length) {
+                        state.members = parsed.membersCache;
+                    }
+                }
             } catch (_) {}
         }
 
@@ -1396,11 +1505,52 @@
         }
 
         function mapMemberToRow(m) {
+            const displayName = m.nickname ? `${m.fullName || m.name || ''} (${m.nickname})`.trim() : String(m.fullName || m.name || '');
+            const bankSuffix = (m.bankName || m.bankAccount) ? ` | ${m.bankName || ''} ${m.bankAccount || ''}`.trim() : '';
+            const monitorWithBank = `${m.monitor || ''}${bankSuffix}`.trim();
             return {
                 id: String(m.id),
-                name: String(m.name || ''),
-                role: String(m.role || ''),
-                monitor_req: String(m.monitor || '')
+                name: displayName,
+                role: Array.isArray(m.instruments) && m.instruments.length ? m.instruments.join(', ') : String(m.role || ''),
+                monitor_req: monitorWithBank
+            };
+        }
+
+        function parseMemberRowFromSupabase(r, prev = {}) {
+            const rawName = String(r.name || prev.fullName || prev.name || '');
+            const nickMatch = rawName.match(/^(.*?)\s*\(([^()]+)\)$/);
+            const fullName = prev.fullName || (nickMatch ? nickMatch[1].trim() : rawName);
+            const nickname = prev.nickname || (nickMatch ? nickMatch[2].trim() : '');
+
+            const rawMon = String(r.monitor_req || '');
+            const [monPart, bankPart] = rawMon.split('|').map((x) => x.trim());
+            let bankName = prev.bankName || '';
+            let bankAccount = prev.bankAccount || '';
+            if (bankPart && !bankName && !bankAccount) {
+                const lastSpace = bankPart.lastIndexOf(' ');
+                if (lastSpace > 0) {
+                    bankName = bankPart.slice(0, lastSpace).trim();
+                    bankAccount = bankPart.slice(lastSpace + 1).trim();
+                } else {
+                    bankAccount = bankPart;
+                }
+            }
+
+            const roleStr = String(r.role || prev.role || '');
+            const instruments = Array.isArray(prev.instruments) && prev.instruments.length
+                ? prev.instruments
+                : roleStr.split(',').map((x) => x.trim()).filter(Boolean);
+
+            return {
+                id: r.id,
+                name: nickname ? `${fullName} (${nickname})` : fullName,
+                fullName,
+                nickname,
+                instruments,
+                role: instruments.join(', '),
+                bankName,
+                bankAccount,
+                monitor: prev.monitor !== undefined ? prev.monitor : (monPart || '')
             };
         }
 
@@ -1532,12 +1682,10 @@
                 }
 
                 if (Array.isArray(mRes.data) && mRes.data.length) {
-                    state.members = mRes.data.map((r) => ({
-                        id: r.id,
-                        name: r.name,
-                        role: r.role,
-                        monitor: r.monitor_req || ''
-                    }));
+                    const prevMembers = new Map(state.members.map((x) => [x.id, x]));
+                    state.members = mRes.data.map((r) => parseMemberRowFromSupabase(r, prevMembers.get(r.id) || {}));
+                } else if (state.members.length) {
+                    await upsertRowsToSupabase('members', state.members.map(mapMemberToRow));
                 }
 
                 if (Array.isArray(eqRes.data) && eqRes.data.length) {
@@ -2114,29 +2262,79 @@
         }
 
         // Members & Gear
-        function openMemberModal() {
-            document.getElementById('member-name').value = '';
-            document.getElementById('member-role').value = '';
-            document.getElementById('member-monitor').value = '';
+        function openMemberModal(memberId = null) {
+            const m = state.members.find((item) => item.id === memberId);
+            document.getElementById('member-modal-title').textContent = m ? 'แก้ไขข้อมูลสมาชิก' : 'เพิ่มสมาชิกวง';
+            document.getElementById('member-edit-id').value = m ? m.id : '';
+            document.getElementById('member-fullname').value = m ? (m.fullName || m.name || '') : '';
+            document.getElementById('member-nickname').value = m ? (m.nickname || '') : '';
+
+            const selectedInst = m
+                ? (Array.isArray(m.instruments) && m.instruments.length ? m.instruments : String(m.role || '').split(',').map((x) => x.trim()))
+                : [];
+            document.querySelectorAll('input[name="member-instruments"]').forEach((cb) => {
+                cb.checked = selectedInst.includes(cb.value);
+            });
+
+            const bankEl = document.getElementById('member-bank');
+            if (bankEl) bankEl.value = m && m.bankName ? m.bankName : 'กสิกรไทย (KBank)';
+            document.getElementById('member-bank-account').value = m ? (m.bankAccount || '') : '';
+            document.getElementById('member-monitor').value = m ? (m.monitor || '') : '';
             openModal('member-modal');
         }
 
         function saveMember(e) {
             e.preventDefault();
-            const name = document.getElementById('member-name').value.trim();
-            const role = document.getElementById('member-role').value.trim();
+            const editId = document.getElementById('member-edit-id').value;
+            const fullName = document.getElementById('member-fullname').value.trim();
+            const nickname = document.getElementById('member-nickname').value.trim();
+            const instruments = Array.from(document.querySelectorAll('input[name="member-instruments"]:checked')).map((cb) => cb.value);
+            const bankName = document.getElementById('member-bank').value;
+            const bankAccount = document.getElementById('member-bank-account').value.trim();
             const monitor = document.getElementById('member-monitor').value.trim();
-            if (!name || !role) return;
-            const item = { id: `m-${Date.now()}`, name, role, monitor };
-            state.members.push(item);
-            upsertRowsToSupabase('members', [mapMemberToRow(item)]);
+
+            if (!fullName || !nickname) return;
+            if (!instruments.length) {
+                showToast('กรุณากดเลือกเครื่องดนตรีอย่างน้อย 1 ชิ้นครับ');
+                return;
+            }
+
+            const role = instruments.join(', ');
+            const displayName = `${fullName} (${nickname})`;
+
+            if (editId) {
+                const target = state.members.find((m) => m.id === editId);
+                if (target) {
+                    Object.assign(target, { name: displayName, fullName, nickname, instruments, role, bankName, bankAccount, monitor });
+                    persistScheduleMetaCache();
+                    upsertRowsToSupabase('members', [mapMemberToRow(target)]);
+                }
+                showToast(`อัปเดตข้อมูล "${nickname}" เรียบร้อยแล้ว`);
+            } else {
+                const item = { id: `m-${Date.now()}`, name: displayName, fullName, nickname, instruments, role, bankName, bankAccount, monitor };
+                state.members.push(item);
+                persistScheduleMetaCache();
+                upsertRowsToSupabase('members', [mapMemberToRow(item)]);
+                showToast(`เพิ่มสมาชิก "${nickname}" เรียบร้อยแล้ว`);
+            }
             closeModal('member-modal');
             renderAll();
-            showToast(`เพิ่มสมาชิก "${name}" แล้ว`);
+        }
+
+        function copyMemberBankAccount(accountNo, nickname = '') {
+            if (!accountNo) return;
+            const tmp = document.createElement('textarea');
+            tmp.value = accountNo;
+            document.body.appendChild(tmp);
+            tmp.select();
+            document.execCommand('copy');
+            document.body.removeChild(tmp);
+            showToast(`คัดลอกเลขบัญชี${nickname ? `ของ ${nickname}` : ''} (${accountNo}) แล้ว`);
         }
 
         function deleteMember(id) {
             state.members = state.members.filter((m) => m.id !== id);
+            persistScheduleMetaCache();
             deleteRowFromSupabase('members', id);
             renderAll();
             showToast('ลบสมาชิกเรียบร้อยแล้ว');
@@ -2171,7 +2369,15 @@
         }
 
         function exportTechRiderPDF() {
-            window.print();
+            document.body.classList.add('printing-rider');
+            const cleanup = () => {
+                document.body.classList.remove('printing-rider');
+            };
+            window.addEventListener('afterprint', cleanup, { once: true });
+            setTimeout(() => {
+                window.print();
+                setTimeout(cleanup, 1200);
+            }, 60);
         }
 
         function exportTechRiderJPEG() {
@@ -2319,57 +2525,61 @@
         function renderContractDocument() {
             const area = document.getElementById('print-area');
             if (!area) return;
+            area.style.backgroundColor = '#ffffff';
+            area.style.color = '#111827';
             const d = getCurrentDocSummary();
             area.innerHTML = `
-                <div class="flex justify-between items-start border-b border-zinc-200 pb-4">
-                    <div>
-                        <div class="text-lg font-extrabold text-zinc-900">${state.bandName}</div>
-                        <div class="text-xs text-zinc-500">ใบเสนอราคา / เอกสารการแสดงดนตรีสด</div>
+                <div style="background-color:#ffffff; color:#111827;" class="space-y-4">
+                    <div class="flex justify-between items-start border-b border-zinc-200 pb-4">
+                        <div>
+                            <div class="text-lg font-extrabold text-zinc-900">${state.bandName}</div>
+                            <div class="text-xs text-zinc-600">ใบเสนอราคา / เอกสารการแสดงดนตรีสด</div>
+                        </div>
+                        <div class="text-right">
+                            <span style="background-color:#fef3c7; color:#92400e;" class="px-2.5 py-1 rounded font-bold text-xs">QUOTATION</span>
+                            <div class="text-xs text-zinc-600 mt-1">วันที่แสดง: ${d.eventDate}</div>
+                        </div>
                     </div>
-                    <div class="text-right">
-                        <span class="px-2.5 py-1 rounded bg-amber-100 text-amber-800 font-bold text-xs">QUOTATION</span>
-                        <div class="text-xs text-zinc-500 mt-1">วันที่แสดง: ${d.eventDate}</div>
+                    <div style="background-color:#f8fafc; border-color:#e2e8f0;" class="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 rounded-xl border text-xs">
+                        <div>
+                            <div class="font-bold text-zinc-800">ผู้ว่าจ้าง: ${d.clientName}</div>
+                            <div class="text-zinc-600">เลขผู้เสียภาษี: ${d.taxId}</div>
+                            <div class="text-zinc-600">ที่อยู่: ${d.address}</div>
+                        </div>
+                        <div>
+                            <div class="font-bold text-zinc-800">งาน: ${d.eventName}</div>
+                            <div class="text-zinc-600">วัน-เวลา: ${d.eventDate} (${d.eventTime})</div>
+                        </div>
                     </div>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-zinc-50 p-3 rounded-xl border border-zinc-200 text-xs">
-                    <div>
-                        <div class="font-bold text-zinc-700">ผู้ว่าจ้าง: ${d.clientName}</div>
-                        <div class="text-zinc-500">เลขผู้เสียภาษี: ${d.taxId}</div>
-                        <div class="text-zinc-500">ที่อยู่: ${d.address}</div>
-                    </div>
-                    <div>
-                        <div class="font-bold text-zinc-700">งาน: ${d.eventName}</div>
-                        <div class="text-zinc-500">วัน-เวลา: ${d.eventDate} (${d.eventTime})</div>
-                    </div>
-                </div>
-                <table class="w-full text-left border-collapse text-xs">
-                    <thead>
-                        <tr class="border-b border-zinc-300 text-zinc-600">
-                            <th class="py-2">รายการ</th>
-                            <th class="py-2 text-right">จำนวนเงิน (บาท)</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-zinc-200">
-                        <tr>
-                            <td class="py-2">ค่าแสดงดนตรีสด (${d.eventName})</td>
-                            <td class="py-2 text-right font-semibold">${d.baseFee.toLocaleString()}</td>
-                        </tr>
-                        ${docExtraItems.map((ex) => `
-                            <tr>
-                                <td class="py-2">${ex.label || 'รายการเพิ่มเติม'}</td>
-                                <td class="py-2 text-right font-semibold">${Number(ex.amount || 0).toLocaleString()}</td>
+                    <table class="w-full text-left border-collapse text-xs text-zinc-800">
+                        <thead>
+                            <tr class="border-b border-zinc-300 text-zinc-700">
+                                <th class="py-2">รายการ</th>
+                                <th class="py-2 text-right">จำนวนเงิน (บาท)</th>
                             </tr>
-                        `).join('')}
-                    </tbody>
-                </table>
-                <div class="bg-zinc-100 p-3 rounded-xl space-y-1 text-xs">
-                    <div class="flex justify-between"><span>รวมเป็นเงิน</span><span>฿${d.subTotal.toLocaleString()}</span></div>
-                    ${d.vatEnabled ? `<div class="flex justify-between"><span>ภาษีมูลค่าเพิ่ม 7%</span><span>฿${d.vatAmount.toLocaleString()}</span></div>` : ''}
-                    <div class="flex justify-between font-extrabold text-sm text-zinc-900 pt-1 border-t border-zinc-300">
-                        <span>ยอดรวมสุทธิ</span><span>฿${d.grandTotal.toLocaleString()}</span>
-                    </div>
-                    <div class="flex justify-between text-emerald-700 font-semibold">
-                        <span>มัดจำจองคิว (${d.depositPct}%)</span><span>฿${d.depositAmount.toLocaleString()}</span>
+                        </thead>
+                        <tbody class="divide-y divide-zinc-200">
+                            <tr>
+                                <td class="py-2 text-zinc-900">ค่าแสดงดนตรีสด (${d.eventName})</td>
+                                <td class="py-2 text-right font-semibold text-zinc-900">${d.baseFee.toLocaleString()}</td>
+                            </tr>
+                            ${docExtraItems.map((ex) => `
+                                <tr>
+                                    <td class="py-2 text-zinc-900">${ex.label || 'รายการเพิ่มเติม'}</td>
+                                    <td class="py-2 text-right font-semibold text-zinc-900">${Number(ex.amount || 0).toLocaleString()}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                    <div style="background-color:#f4f4f5;" class="p-3 rounded-xl space-y-1 text-xs text-zinc-800">
+                        <div class="flex justify-between"><span>รวมเป็นเงิน</span><span>฿${d.subTotal.toLocaleString()}</span></div>
+                        ${d.vatEnabled ? `<div class="flex justify-between"><span>ภาษีมูลค่าเพิ่ม 7%</span><span>฿${d.vatAmount.toLocaleString()}</span></div>` : ''}
+                        <div class="flex justify-between font-extrabold text-sm text-zinc-950 pt-1 border-t border-zinc-300">
+                            <span>ยอดรวมสุทธิ</span><span>฿${d.grandTotal.toLocaleString()}</span>
+                        </div>
+                        <div class="flex justify-between text-emerald-700 font-semibold">
+                            <span>มัดจำจองคิว (${d.depositPct}%)</span><span>฿${d.depositAmount.toLocaleString()}</span>
+                        </div>
                     </div>
                 </div>
             `;
@@ -3010,15 +3220,47 @@
         function renderRider() {
             const membersEl = document.getElementById('members-list');
             membersEl.innerHTML = state.members.length
-                ? state.members.map((m) => `
-                    <div class="p-3 rounded-xl bg-surface-800 border border-white/5 flex items-center justify-between gap-2">
-                        <div>
-                            <div class="text-sm font-bold text-white">${m.name}</div>
-                            <div class="text-xs text-zinc-400">${m.role} ${m.monitor ? `• ${m.monitor}` : ''}</div>
+                ? state.members.map((m) => {
+                    const fullName = m.fullName || m.name || '';
+                    const nickname = m.nickname || '';
+                    const instList = Array.isArray(m.instruments) && m.instruments.length
+                        ? m.instruments
+                        : String(m.role || '').split(',').map((x) => x.trim()).filter(Boolean);
+                    const hasBank = Boolean(m.bankName || m.bankAccount);
+                    return `
+                        <div class="p-3.5 rounded-xl bg-surface-800 border border-white/10 space-y-2">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        ${nickname ? `<span class="px-2 py-0.5 rounded-lg bg-amber-400/20 text-amber-300 text-xs font-extrabold">${nickname}</span>` : ''}
+                                        <span class="text-sm font-bold text-white truncate">${fullName}</span>
+                                    </div>
+                                    <div class="flex flex-wrap gap-1 mt-1.5">
+                                        ${instList.map((inst) => `<span class="px-2 py-0.5 rounded-md bg-white/5 border border-white/10 text-[11px] text-zinc-200">${inst}</span>`).join('')}
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <button onclick="openMemberModal('${m.id}')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-zinc-200 text-xs">แก้</button>
+                                    <button onclick="deleteMember('${m.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 text-xs">ลบ</button>
+                                </div>
+                            </div>
+                            ${hasBank ? `
+                                <div class="pt-2 border-t border-white/5 flex items-center justify-between gap-2 text-xs">
+                                    <div class="text-zinc-300 truncate">
+                                        <span class="text-emerald-400 font-semibold">${m.bankName || 'บัญชีรับเงิน'}:</span>
+                                        <span class="font-mono font-bold text-white ml-1">${m.bankAccount || '-'}</span>
+                                    </div>
+                                    ${m.bankAccount ? `
+                                        <button type="button" onclick="copyMemberBankAccount('${m.bankAccount}', '${nickname || fullName}')" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 text-[11px] font-semibold inline-flex items-center gap-1 shrink-0 transition">
+                                            <i data-lucide="copy" class="w-3 h-3"></i> คัดลอกเลขบัญชี
+                                        </button>
+                                    ` : ''}
+                                </div>
+                            ` : ''}
+                            ${m.monitor ? `<div class="text-[11px] text-zinc-400">มอนิเตอร์: ${m.monitor}</div>` : ''}
                         </div>
-                        <button onclick="deleteMember('${m.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 text-xs">ลบ</button>
-                    </div>
-                `).join('')
+                    `;
+                }).join('')
                 : '<p class="text-xs text-zinc-400">ยังไม่มีรายชื่อสมาชิกในวง กด "+ เพิ่มสมาชิก" ได้เลยครับ</p>';
 
             const bandEqEl = document.getElementById('equipment-band-list');
@@ -3047,28 +3289,51 @@
                 : '<p class="text-xs text-zinc-500">ยังไม่มีรายการขอให้ร้านเตรียม</p>';
 
             const preview = document.getElementById('tech-rider-preview');
+            preview.style.backgroundColor = '#ffffff';
+            preview.style.color = '#111827';
             preview.innerHTML = `
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-4">
-                    <div>
-                        <div class="text-xs uppercase tracking-widest text-amber-400 font-bold">STAGE PLOT &amp; TECH RIDER</div>
-                        <h4 class="text-xl font-extrabold text-white">${state.bandName}</h4>
+                <div style="background-color:#ffffff; color:#111827;" class="space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-200 pb-4">
+                        <div>
+                            <div class="text-xs uppercase tracking-widest text-amber-600 font-bold">STAGE PLOT &amp; TECH RIDER</div>
+                            <h4 class="text-xl font-extrabold text-zinc-900">${state.bandName}</h4>
+                        </div>
+                        <div style="background-color:#fef3c7; color:#92400e; border-color:#fcd34d;" class="px-3 py-1.5 rounded-xl border text-xs font-bold self-start">
+                            สมาชิก ${state.members.length} คน
+                        </div>
                     </div>
-                    <div class="px-3 py-1.5 rounded-xl bg-amber-400/15 border border-amber-400/30 text-amber-300 text-xs font-bold self-start">
-                        สมาชิก ${state.members.length} คน
-                    </div>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-                    <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-400/20 space-y-2">
-                        <div class="font-bold text-emerald-300 uppercase">ของที่วงนำมาเอง (Band Brings)</div>
-                        <ul class="space-y-1 text-zinc-200">
-                            ${state.gear.filter((g) => g.category === 'band').map((g) => `<li>• ${g.name} (${g.qty})</li>`).join('')}
-                        </ul>
-                    </div>
-                    <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-400/20 space-y-2">
-                        <div class="font-bold text-amber-300 uppercase">สิ่งที่ขอให้ร้านเตรียม (Need from Venue)</div>
-                        <ul class="space-y-1 text-zinc-200">
-                            ${venueGear.length ? venueGear.map((g) => `<li>• ${g.name} (${g.qty})</li>`).join('') : '<li>• ระบบ PA มาตรฐานพร้อมซาวด์เอ็นจิเนียร์ดูแลหน้างาน</li>'}
-                        </ul>
+                    ${state.members.length ? `
+                        <div class="space-y-2">
+                            <div class="text-xs font-bold text-zinc-700 uppercase">รายชื่อสมาชิก &amp; ตำแหน่งบนเวที (Band Lineup)</div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
+                                ${state.members.map((m, idx) => {
+                                    const nick = m.nickname ? ` (${m.nickname})` : '';
+                                    const display = `${m.fullName || m.name || ''}${nick}`;
+                                    const roleTxt = Array.isArray(m.instruments) && m.instruments.length ? m.instruments.join(', ') : (m.role || '-');
+                                    return `
+                                        <div style="background-color:#f8fafc; border-color:#e2e8f0;" class="p-2.5 rounded-xl border">
+                                            <div class="font-bold text-zinc-900">${idx + 1}. ${display}</div>
+                                            <div class="text-zinc-600 text-[11px] mt-0.5">${roleTxt}</div>
+                                            ${m.monitor ? `<div class="text-amber-700 text-[10px] mt-0.5">Monitor: ${m.monitor}</div>` : ''}
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    ` : ''}
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                        <div style="background-color:#ecfdf5; border-color:#a7f3d0;" class="p-4 rounded-xl border space-y-2">
+                            <div class="font-bold text-emerald-800 uppercase">ของที่วงนำมาเอง (Band Brings)</div>
+                            <ul class="space-y-1 text-zinc-800">
+                                ${state.gear.filter((g) => g.category === 'band').map((g) => `<li>• ${g.name} (${g.qty})</li>`).join('')}
+                            </ul>
+                        </div>
+                        <div style="background-color:#fffbeb; border-color:#fde68a;" class="p-4 rounded-xl border space-y-2">
+                            <div class="font-bold text-amber-800 uppercase">สิ่งที่ขอให้ร้านเตรียม (Need from Venue)</div>
+                            <ul class="space-y-1 text-zinc-800">
+                                ${venueGear.length ? venueGear.map((g) => `<li>• ${g.name} (${g.qty})</li>`).join('') : '<li>• ระบบ PA มาตรฐานพร้อมซาวด์เอ็นจิเนียร์ดูแลหน้างาน</li>'}
+                            </ul>
+                        </div>
                     </div>
                 </div>
             `;
@@ -3199,7 +3464,10 @@
         }
 
         function printContractDocument() {
-            window.print();
+            document.body.classList.remove('printing-rider');
+            setTimeout(() => {
+                window.print();
+            }, 60);
         }
 
         function renderAll() {
