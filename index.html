@@ -152,106 +152,83 @@
     <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-5 sm:space-y-6">
 
         <!-- 1. DASHBOARD TAB -->
-        <section id="tab-dashboard" class="tab-panel space-y-5">
-            <div class="glass-card rounded-2xl p-4 sm:p-6 bg-gradient-to-r from-surface-800 via-surface-800 to-amber-950/30 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                <div class="space-y-1">
-                    <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-amber-400 bg-amber-400/10 px-2.5 py-1 rounded-full">
-                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Band Command Center
-                    </span>
-                    <h2 class="text-lg sm:text-2xl font-extrabold text-white">ภาพรวมการแสดง &amp; คิวงานของวง</h2>
-                    <p class="text-xs sm:text-sm text-zinc-400">ติดตามคิวเล่น รายได้รายเดือน เพลงพร้อมเล่น และลิงก์โซเชียลของวงได้ในหน้าเดียว</p>
+        <section id="tab-dashboard" class="tab-panel space-y-5 sm:space-y-6">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div class="glass-card rounded-2xl p-4 sm:p-5">
+                    <div class="flex items-center justify-between text-zinc-400 text-xs mb-1.5">
+                        <span>คิวงานเดือนนี้</span>
+                        <i data-lucide="calendar-check" class="w-4 h-4 text-amber-400"></i>
+                    </div>
+                    <div id="kpi-gigs-count" class="text-xl sm:text-2xl font-extrabold text-white">0 งาน</div>
+                    <p class="text-[11px] text-zinc-400 mt-1">เฉพาะคิวที่คอนเฟิร์มแล้ว</p>
                 </div>
-                <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
-                    <button onclick="openGigModal()" class="px-3.5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition shadow-lg shadow-amber-500/20">
-                        <i data-lucide="plus" class="w-4 h-4"></i> เพิ่มคิวงาน
-                    </button>
-                    <button onclick="switchTab('songs'); openSongModal()" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition">
-                        <i data-lucide="music" class="w-4 h-4 text-amber-400"></i> เพิ่มเพลง
-                    </button>
+
+                <div class="glass-card rounded-2xl p-4 sm:p-5">
+                    <div class="flex items-center justify-between text-zinc-400 text-xs mb-1.5">
+                        <span>รายรับจริงถึงวันนี้</span>
+                        <i data-lucide="banknote" class="w-4 h-4 text-emerald-400"></i>
+                    </div>
+                    <div id="kpi-month-income" class="text-xl sm:text-2xl font-extrabold text-emerald-400">฿0</div>
+                    <p id="kpi-income-sub" class="text-[11px] text-zinc-400 mt-1">รอถึงวันเล่นอีก ฿0</p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-4 sm:p-5">
+                    <div class="flex items-center justify-between text-zinc-400 text-xs mb-1.5">
+                        <span>เพลงพร้อมเล่น</span>
+                        <i data-lucide="disc-3" class="w-4 h-4 text-sky-400"></i>
+                    </div>
+                    <div id="kpi-ready-songs" class="text-xl sm:text-2xl font-extrabold text-white">0 เพลง</div>
+                    <p id="kpi-total-songs" class="text-[11px] text-zinc-400 mt-1">จากทั้งหมด 0 เพลง</p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-4 sm:p-5">
+                    <div class="flex items-center justify-between text-zinc-400 text-xs mb-1.5">
+                        <span>สมาชิกในวง</span>
+                        <i data-lucide="users" class="w-4 h-4 text-purple-400"></i>
+                    </div>
+                    <div id="kpi-members-count" class="text-xl sm:text-2xl font-extrabold text-white">0 คน</div>
+                    <p class="text-[11px] text-zinc-400 mt-1">พร้อมออกงาน &amp; Tech Rider</p>
                 </div>
             </div>
 
-            <!-- Band Social Linktree Bar -->
-            <div class="glass-card rounded-2xl p-3.5 sm:px-5 sm:py-4 border-emerald-400/25 bg-gradient-to-r from-surface-800 via-surface-800 to-emerald-950/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-9 h-9 rounded-xl bg-emerald-400/15 border border-emerald-400/30 flex items-center justify-center text-emerald-300 shrink-0">
+            <!-- Social Links Bar -->
+            <div class="glass-card rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-amber-400/15 text-amber-400 flex items-center justify-center shrink-0">
                         <i data-lucide="share-2" class="w-4 h-4"></i>
                     </div>
-                    <div class="min-w-0">
-                        <div class="flex items-center gap-2">
-                            <span id="social-bar-title" class="text-xs sm:text-sm font-bold text-white truncate">ช่องทางโซเชียลของวง (THEJAZZYQUARTET)</span>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-400/15 text-emerald-300 border border-emerald-400/30">Linktree</span>
-                        </div>
-                        <p class="text-xs text-amber-300 truncate font-medium">https://linktr.ee/TJQband</p>
+                    <div>
+                        <div id="social-bar-title" class="text-xs font-bold text-white">ช่องทางโซเชียลของวง (THEJAZZYQUARTET)</div>
+                        <div class="text-[11px] text-zinc-400">รวมลิงก์ติดต่อและโซเชียลมีเดียทั้งหมดของวง</div>
                     </div>
                 </div>
-                <div class="grid grid-cols-2 sm:flex items-center gap-2 shrink-0">
-                    <button type="button" onclick="copyBandSocialLink()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-zinc-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
-                        <i data-lucide="copy" class="w-3.5 h-3.5 text-amber-400"></i> คัดลอกลิงก์
-                    </button>
-                    <a href="https://linktr.ee/TJQband" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-zinc-950 text-xs font-bold flex items-center justify-center gap-1.5 transition shadow-lg shadow-emerald-500/20">
-                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i> เปิดโซเชียลวง
+                <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                    <a href="https://linktr.ee/TJQband" target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-initial justify-center px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-bold inline-flex items-center gap-1.5 transition">
+                        <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Linktree วง
                     </a>
+                    <button type="button" onclick="copyBandSocialLink()" class="flex-1 sm:flex-initial justify-center px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-zinc-200 inline-flex items-center gap-1.5 transition">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i> คัดลอกลิงก์
+                    </button>
                 </div>
             </div>
 
-            <!-- KPI Cards -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                <div class="glass-card rounded-2xl p-3.5 sm:p-5 space-y-1.5">
-                    <div class="flex items-center justify-between text-zinc-400 text-xs">
-                        <span>คิวงานเดือนนี้</span>
-                        <span class="p-1.5 rounded-lg bg-amber-400/10 text-amber-400"><i data-lucide="calendar-check" class="w-4 h-4"></i></span>
-                    </div>
-                    <div id="kpi-gigs-count" class="text-xl sm:text-3xl font-extrabold text-white">0 งาน</div>
-                    <p class="text-[11px] sm:text-xs text-zinc-400">ร้านประจำ &amp; งานจ้าง/ซ้อม</p>
-                </div>
-
-                <div class="glass-card rounded-2xl p-3.5 sm:p-5 space-y-1.5">
-                    <div class="flex items-center justify-between text-zinc-400 text-xs">
-                        <span>รายรับถึงวันนี้</span>
-                        <span class="p-1.5 rounded-lg bg-emerald-400/10 text-emerald-400"><i data-lucide="trending-up" class="w-4 h-4"></i></span>
-                    </div>
-                    <div id="kpi-month-income" class="text-xl sm:text-3xl font-extrabold text-emerald-400">฿0</div>
-                    <p id="kpi-income-sub" class="text-[11px] sm:text-xs text-zinc-400">นับเฉพาะคิวที่ถึงวันเล่นแล้ว</p>
-                </div>
-
-                <div class="glass-card rounded-2xl p-3.5 sm:p-5 space-y-1.5">
-                    <div class="flex items-center justify-between text-zinc-400 text-xs">
-                        <span>เพลงพร้อมเล่น</span>
-                        <span class="p-1.5 rounded-lg bg-sky-400/10 text-sky-400"><i data-lucide="headphones" class="w-4 h-4"></i></span>
-                    </div>
-                    <div id="kpi-ready-songs" class="text-xl sm:text-3xl font-extrabold text-white">0 เพลง</div>
-                    <p id="kpi-total-songs" class="text-[11px] sm:text-xs text-zinc-400">จากทั้งหมด 0 เพลง</p>
-                </div>
-
-                <div class="glass-card rounded-2xl p-3.5 sm:p-5 space-y-1.5">
-                    <div class="flex items-center justify-between text-zinc-400 text-xs">
-                        <span>สมาชิกในวง</span>
-                        <span class="p-1.5 rounded-lg bg-purple-400/10 text-purple-400"><i data-lucide="users" class="w-4 h-4"></i></span>
-                    </div>
-                    <div id="kpi-members-count" class="text-xl sm:text-3xl font-extrabold text-white">0 คน</div>
-                    <p class="text-[11px] sm:text-xs text-zinc-400">พร้อมออกใบ Tech Rider</p>
-                </div>
-            </div>
-
-            <!-- Two Column Summary -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
-                <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+                <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
                     <div class="flex items-center justify-between">
                         <h3 class="font-bold text-white flex items-center gap-2 text-sm sm:text-base">
-                            <span class="w-2 h-2 rounded-full bg-amber-400"></span> คิวงานใกล้ถึง
+                            <i data-lucide="clock" class="w-4 h-4 text-amber-400"></i> คิวงานที่กำลังจะถึง
                         </h3>
-                        <button onclick="switchTab('schedule')" class="text-xs text-amber-400 hover:underline">เปิดตารางงาน</button>
+                        <button onclick="switchTab('schedule')" class="text-xs text-amber-400 hover:underline">ดูปฏิทินทั้งหมด</button>
                     </div>
                     <div id="dashboard-upcoming-list" class="space-y-2.5"></div>
                 </div>
 
-                <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+                <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
                     <div class="flex items-center justify-between">
                         <h3 class="font-bold text-white flex items-center gap-2 text-sm sm:text-base">
-                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span> เพลงพร้อมเล่น &amp; ค้นหาบน Busk
+                            <i data-lucide="list-music" class="w-4 h-4 text-sky-400"></i> เพลงพร้อมเล่น &amp; Busk.town
                         </h3>
-                        <button onclick="switchTab('songs')" class="text-xs text-amber-400 hover:underline">จัดการคลังเพลง</button>
+                        <button onclick="switchTab('songs')" class="text-xs text-amber-400 hover:underline">เปิดคลังเพลง</button>
                     </div>
                     <div id="dashboard-songs-list" class="space-y-2.5"></div>
                 </div>
@@ -262,95 +239,90 @@
         <section id="tab-schedule" class="tab-panel hidden space-y-4 sm:space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                    <h2 class="text-lg sm:text-xl font-extrabold text-white">ตารางงาน &amp; คิวเล่นประจำ</h2>
-                    <p class="text-xs text-zinc-400">จัดการคิวร้านประจำ คิวงานอีเว้นต์ และตารางซ้อมของวง</p>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-white">ตารางงาน &amp; คิวแสดงสด</h2>
+                    <p class="text-xs text-zinc-400">จัดการคิวงานประจำ คิว EVENT งานแทน และตารางซ้อมของวง</p>
                 </div>
-
-                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <div class="flex flex-wrap items-center gap-2">
                     <div class="inline-flex rounded-xl bg-surface-800 p-1 border border-white/10">
                         <button id="btn-view-calendar" onclick="setScheduleView('calendar')" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-400 text-zinc-950 transition">ปฏิทิน</button>
                         <button id="btn-view-cards" onclick="setScheduleView('cards')" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-300 hover:text-white transition">รายการการ์ด</button>
                     </div>
-
-                    <button type="button" id="btn-toggle-calendar-time" onclick="toggleCalendarTimeDisplay()" class="px-2.5 sm:px-3 py-2 rounded-xl bg-amber-400/15 border border-amber-400/35 text-xs font-semibold text-amber-300 transition flex items-center gap-1" title="เปิด/ปิด การแสดงเวลาเล่นในช่องวันที่บนปฏิทิน">
-                        <i data-lucide="clock" class="w-3.5 h-3.5"></i> <span id="calendar-time-btn-label">แสดงเวลา</span>
+                    <button id="btn-toggle-calendar-time" onclick="toggleCalendarTimeDisplay()" class="px-2.5 sm:px-3 py-2 rounded-xl bg-amber-400/20 border border-amber-400/45 text-xs font-semibold text-amber-300 transition flex items-center gap-1">
+                        <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                        <span id="calendar-time-btn-label">ซ่อนเวลา</span>
                     </button>
-
-                    <button onclick="openVenueModal()" class="px-2.5 sm:px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white flex items-center gap-1 transition">
-                        <i data-lucide="repeat" class="w-3.5 h-3.5 text-amber-400"></i> ร้านประจำ
-                    </button>
-
-                    <button onclick="openGigModal()" class="px-2.5 sm:px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-bold flex items-center gap-1 transition">
-                        <i data-lucide="plus" class="w-3.5 h-3.5"></i> เพิ่มคิว
+                    <button onclick="openGigModal(null, state.selectedCalendarDate)" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-bold flex items-center gap-1.5 transition">
+                        <i data-lucide="plus" class="w-4 h-4"></i> เพิ่มคิว / ร้านประจำ
                     </button>
                 </div>
             </div>
 
-            <!-- Month Controls -->
+            <!-- Month Navigation Bar -->
             <div class="glass-card rounded-2xl p-3 sm:p-4 flex items-center justify-between gap-2">
                 <button onclick="changeMonth(-1)" class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-300 transition">
                     <i data-lucide="chevron-left" class="w-4 h-4"></i>
                 </button>
                 <div class="text-center">
                     <h3 id="calendar-month-label" class="text-sm sm:text-lg font-extrabold text-white">ธันวาคม 2026</h3>
-                    <p class="text-[11px] text-zinc-400">คลิกที่วันที่เพื่อเพิ่มคิว หรือคลิกที่รายการเพื่อแก้ไข/ลบ</p>
+                    <p class="text-[11px] text-zinc-400">แตะเลือกวันเพื่อดูรายละเอียดหรือแก้ไขคิวงาน</p>
                 </div>
                 <button onclick="changeMonth(1)" class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-300 transition">
                     <i data-lucide="chevron-right" class="w-4 h-4"></i>
                 </button>
             </div>
 
-            <!-- Calendar Grid View -->
-            <div id="schedule-calendar-wrapper" class="glass-card rounded-2xl p-2 sm:p-5 overflow-hidden">
-                <div class="grid grid-cols-7 gap-1 sm:gap-2 text-center text-[11px] sm:text-xs font-semibold text-zinc-400 pb-2">
-                    <div class="text-rose-400">อา</div>
-                    <div>จ</div>
-                    <div>อ</div>
-                    <div>พ</div>
-                    <div>พฤ</div>
-                    <div class="text-amber-400">ศ</div>
-                    <div class="text-sky-400">ส</div>
+            <!-- Calendar View Wrapper -->
+            <div id="schedule-calendar-wrapper" class="space-y-3 sm:space-y-4">
+                <div class="glass-card rounded-2xl p-2 sm:p-5 overflow-hidden">
+                    <div class="grid grid-cols-7 gap-1 sm:gap-2 text-center text-[11px] sm:text-xs font-semibold text-zinc-400 pb-2">
+                        <div class="text-rose-400">อา</div>
+                        <div>จ</div>
+                        <div>อ</div>
+                        <div>พ</div>
+                        <div>พฤ</div>
+                        <div class="text-amber-400">ศ</div>
+                        <div class="text-sky-400">ส</div>
+                    </div>
+                    <div id="calendar-grid" class="grid grid-cols-7 gap-1 sm:gap-2"></div>
                 </div>
-                <div id="calendar-grid" class="grid grid-cols-7 gap-1 sm:gap-2"></div>
 
-                <!-- Selected Day Mobile-Friendly Detail Drawer -->
-                <div id="calendar-selected-day-panel" class="mt-3 sm:mt-4 pt-3 sm:pt-4 border-t border-white/10 space-y-2.5"></div>
+                <!-- Selected Day Detail Panel (Mobile-Friendly) -->
+                <div id="calendar-selected-day-panel" class="glass-card rounded-2xl p-3.5 sm:p-4 space-y-2.5"></div>
             </div>
 
-            <!-- Card List View -->
-            <div id="schedule-cards-wrapper" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4"></div>
+            <!-- Cards View Wrapper -->
+            <div id="schedule-cards-wrapper" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"></div>
         </section>
 
-        <!-- 3. SONG LIBRARY TAB -->
+        <!-- 3. SONGS TAB -->
         <section id="tab-songs" class="tab-panel hidden space-y-4 sm:space-y-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                    <h2 class="text-lg sm:text-xl font-extrabold text-white">คลังเพลง &amp; ลิงก์ Busk.town</h2>
-                    <p class="text-xs text-zinc-400">จัดระเบียบคีย์เพลง สถานะซ้อม พร้อมค้นหาหน้าเพลงบน Busk ได้ทันที</p>
+                    <h2 class="text-lg sm:text-xl font-extrabold text-white">คลังเพลงของวง &amp; Busk.town</h2>
+                    <p class="text-xs text-zinc-400">ค้นหาเพลง คีย์เพลง จังหวะ และเปิดดูเนื้อเพลง-คอร์ดบน Busk.town</p>
                 </div>
-                <div class="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
-                    <button onclick="openBulkImportModal()" class="px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white flex items-center justify-center gap-1.5 transition">
-                        <i data-lucide="list-plus" class="w-4 h-4 text-amber-400"></i> นำเข้าหลายเพลง
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="openBulkImportModal()" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold text-white flex items-center gap-1.5 transition">
+                        <i data-lucide="list-plus" class="w-3.5 h-3.5 text-amber-400"></i> นำเข้าหลายเพลง
                     </button>
-                    <button onclick="openSongModal()" class="px-3.5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                    <button onclick="openSongModal()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-bold flex items-center gap-1.5 transition">
                         <i data-lucide="plus" class="w-4 h-4"></i> เพิ่มเพลง
                     </button>
                 </div>
             </div>
 
-            <!-- Filters & Search -->
             <div class="glass-card rounded-2xl p-3.5 sm:p-4 space-y-3">
-                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5">
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
                     <div class="sm:col-span-2 relative">
-                        <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input id="song-search" oninput="renderSongs()" type="text" placeholder="ค้นหาชื่อเพลง, ศิลปิน หรือคีย์..." class="w-full bg-surface-800 border border-white/10 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-amber-400">
+                        <i data-lucide="search" class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input id="song-search" oninput="renderSongs()" type="text" placeholder="ค้นหาชื่อเพลง, ศิลปิน หรือคีย์..." class="w-full bg-surface-800 border border-white/10 rounded-xl pl-9 pr-3 py-2 text-xs sm:text-sm text-white">
                     </div>
-                    <select id="song-filter-lang" onchange="renderSongs()" class="bg-surface-800 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400">
-                        <option value="all">ทุกภาษา (ไทย &amp; สากล)</option>
+                    <select id="song-filter-lang" onchange="renderSongs()" class="bg-surface-800 border border-white/10 rounded-xl px-3 py-2 text-xs sm:text-sm text-white">
+                        <option value="all">ทุกภาษา (ไทย + สากล)</option>
                         <option value="thai">เพลงไทย</option>
                         <option value="international">เพลงสากล</option>
                     </select>
-                    <select id="song-filter-era" onchange="renderSongs()" class="bg-surface-800 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400">
+                    <select id="song-filter-era" onchange="renderSongs()" class="bg-surface-800 border border-white/10 rounded-xl px-3 py-2 text-xs sm:text-sm text-white">
                         <option value="all">ทุกยุคสมัย</option>
                         <option value="70s-80s">ยุค 70s - 80s</option>
                         <option value="90s">ยุค 90s</option>
@@ -404,8 +376,8 @@
                         <button id="btn-fin-cards" onclick="setFinanceView('cards')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-400 text-zinc-950 transition">การ์ด &amp; รายการ</button>
                         <button id="btn-fin-calendar" onclick="setFinanceView('calendar')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-300 hover:text-white transition">ปฏิทินรายรับ</button>
                     </div>
-                    <button onclick="openVenueModal()" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-bold transition">
-                        ตั้งค่าวันหยุด / ราคาต่อรอบ
+                    <button onclick="openGigModal(null, '', 'regular_extra')" class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-bold transition">
+                        + เพิ่มร้านประจำ / ตั้งค่า
                     </button>
                 </div>
             </div>
@@ -437,6 +409,20 @@
                     <span class="text-[11px] text-zinc-400">นับเฉพาะคิวที่ถึงวันเล่นแล้ว</span>
                 </div>
                 <div id="finance-pieces-breakdown" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+            </div>
+
+            <!-- Finance Visual Analytics Chart (Job Distribution & Income Mix) -->
+            <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                            <i data-lucide="pie-chart" class="w-4 h-4 text-emerald-400"></i> แผนภาพสัดส่วนรายรับและการกระจายคิวงาน (เดือนที่เลือก)
+                        </h3>
+                        <p class="text-[11px] text-zinc-400">แสดงสัดส่วนรายได้แยกตามประเภทงาน (ร้านประจำ / EVENT / งานแทน — ไม่รวมซ้อมวง)</p>
+                    </div>
+                    <span id="finance-chart-month-badge" class="text-xs font-semibold text-amber-300 bg-amber-400/10 border border-amber-400/30 px-2.5 py-1 rounded-lg self-start sm:self-auto">ธันวาคม 2026</span>
+                </div>
+                <div id="finance-analytics-chart" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-center"></div>
             </div>
 
             <!-- Finance Cards & Ledger View -->
@@ -665,7 +651,7 @@
 
     <!-- Mobile Bottom Navigation Bar (Visible on < lg) -->
     <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-white/10 bg-surface-950/95 backdrop-blur-xl px-1.5 py-1.5">
-        <div class="grid grid-cols-6 gap-1">
+        <div class="grid grid-cols-6 gap-0.5">
             <button data-tab="dashboard" onclick="switchTab('dashboard')" class="mobile-nav-btn bottom-nav-active flex flex-col items-center justify-center py-1.5 rounded-xl text-[10px] font-semibold transition">
                 <i data-lucide="layout-dashboard" class="w-4 h-4 mb-0.5"></i>
                 <span>ภาพรวม</span>
@@ -791,22 +777,39 @@
 
                 <div>
                     <label class="block text-xs text-zinc-400 mb-1">ชื่องาน / ชื่อร้าน</label>
-                    <input type="text" id="gig-title" required placeholder="เช่น งานแต่งงาน / ซ้อมวง" class="w-full bg-surface-800 border border-white/10 rounded-xl px-3 py-2 text-sm text-white">
+                    <input type="text" id="gig-title" required placeholder="เช่น งานแต่งงาน / THE MOMENT PATTAYA" class="w-full bg-surface-800 border border-white/10 rounded-xl px-3 py-2 text-sm text-white">
                 </div>
                 <div class="grid grid-cols-2 gap-2.5">
-                    <div>
+                    <div id="gig-date-wrapper">
                         <label class="block text-xs text-zinc-400 mb-1">วันที่</label>
                         <input type="date" id="gig-date" required class="w-full bg-surface-800 border border-white/10 rounded-xl px-3 py-2 text-sm text-white">
                     </div>
-                    <div>
-                        <label class="block text-xs text-zinc-400 mb-1">ประเภท</label>
+                    <div id="gig-type-wrapper">
+                        <label class="block text-xs text-zinc-400 mb-1">ประเภทงาน</label>
+                        <div id="gig-type-locked-badge" class="hidden w-full rounded-xl px-3 py-2 text-xs sm:text-sm font-bold border flex items-center justify-between gap-2"></div>
                         <select id="gig-type" onchange="handleGigTypeChange()" class="w-full bg-surface-800 border border-white/10 rounded-xl px-3 py-2 text-sm text-white">
                             <option value="event">EVENT (งานจ้าง)</option>
                             <option value="regular_extra">งานร้านประจำ</option>
-                            <option value="rehearsal">ซ้อมวง</option>
+                            <option value="rehearsal">ซ้อมวง (ไม่มีรายรับ)</option>
                             <option value="sub">งานแทน</option>
                         </select>
                     </div>
+                </div>
+                <div id="gig-regular-days-box" class="hidden rounded-xl bg-amber-400/10 border border-amber-400/30 p-3 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-amber-300">วันในสัปดาห์ที่เล่นประจำ</span>
+                        <span class="text-[10px] text-amber-200/80">ติ๊กได้หลายวัน (สร้างทุกสัปดาห์อัตโนมัติ)</span>
+                    </div>
+                    <div class="grid grid-cols-7 gap-1.5 text-center">
+                        <label class="cursor-pointer"><input type="checkbox" name="gig-regular-days" value="0" class="peer sr-only"><span class="block py-1.5 rounded-lg bg-surface-800 border border-white/10 text-xs font-semibold text-zinc-300 peer-checked:bg-amber-400 peer-checked:text-zinc-950 peer-checked:font-bold">อา</span></label>
+                        <label class="cursor-pointer"><input type="checkbox" name="gig-regular-days" value="1" class="peer sr-only"><span class="block py-1.5 rounded-lg bg-surface-800 border border-white/10 text-xs font-semibold text-zinc-300 peer-checked:bg-amber-400 peer-checked:text-zinc-950 peer-checked:font-bold">จ</span></label>
+                        <label class="cursor-pointer"><input type="checkbox" name="gig-regular-days" value="2" class="peer sr-only"><span class="block py-1.5 rounded-lg bg-surface-800 border border-white/10 text-xs font-semibold text-zinc-300 peer-checked:bg-amber-400 peer-checked:text-zinc-950 peer-checked:font-bold">อ</span></label>
+                        <label class="cursor-pointer"><input type="checkbox" name="gig-regular-days" value="3" class="peer sr-only"><span class="block py-1.5 rounded-lg bg-surface-800 border border-white/10 text-xs font-semibold text-zinc-300 peer-checked:bg-amber-400 peer-checked:text-zinc-950 peer-checked:font-bold">พ</span></label>
+                        <label class="cursor-pointer"><input type="checkbox" name="gig-regular-days" value="4" class="peer sr-only"><span class="block py-1.5 rounded-lg bg-surface-800 border border-white/10 text-xs font-semibold text-zinc-300 peer-checked:bg-amber-400 peer-checked:text-zinc-950 peer-checked:font-bold">พฤ</span></label>
+                        <label class="cursor-pointer"><input type="checkbox" name="gig-regular-days" value="5" class="peer sr-only"><span class="block py-1.5 rounded-lg bg-surface-800 border border-white/10 text-xs font-semibold text-zinc-300 peer-checked:bg-amber-400 peer-checked:text-zinc-950 peer-checked:font-bold">ศ</span></label>
+                        <label class="cursor-pointer"><input type="checkbox" name="gig-regular-days" value="6" class="peer sr-only"><span class="block py-1.5 rounded-lg bg-surface-800 border border-white/10 text-xs font-semibold text-zinc-300 peer-checked:bg-amber-400 peer-checked:text-zinc-950 peer-checked:font-bold">ส</span></label>
+                    </div>
+                    <p class="text-[11px] text-zinc-300">หากไม่ติ๊กวันในสัปดาห์ ระบบจะลงเป็นคิวงานร้านประจำเฉพาะวันที่เลือกด้านบนเพียงวันเดียว</p>
                 </div>
                 <div id="gig-event-warning-box" class="hidden rounded-xl bg-rose-500/15 border border-rose-500/35 p-3 space-y-2">
                     <div class="flex items-start gap-2 text-xs text-rose-200">
@@ -1038,6 +1041,37 @@
 
         const THAI_MONTHS = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
         const THAI_DAYS = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
+        const LOCAL_META_STORAGE_KEY = 'bandflow_tjq_schedule_meta_v1';
+        const GIG_TYPE_META = {
+            event: {
+                label: 'EVENT (งานจ้าง)',
+                shortLabel: 'EVENT',
+                chipCls: 'bg-sky-500/20 text-sky-200 border-sky-400/45',
+                badgeCls: 'bg-sky-500/20 text-sky-300 border-sky-400/40',
+                dotCls: 'bg-sky-400'
+            },
+            regular_extra: {
+                label: 'งานร้านประจำ',
+                shortLabel: 'ร้านประจำ',
+                chipCls: 'bg-amber-400/20 text-amber-200 border-amber-400/45',
+                badgeCls: 'bg-amber-400/20 text-amber-300 border-amber-400/40',
+                dotCls: 'bg-amber-400'
+            },
+            rehearsal: {
+                label: 'ซ้อมวง',
+                shortLabel: 'ซ้อมวง',
+                chipCls: 'bg-purple-500/20 text-purple-200 border-purple-400/45',
+                badgeCls: 'bg-purple-500/20 text-purple-300 border-purple-400/40',
+                dotCls: 'bg-purple-400'
+            },
+            sub: {
+                label: 'งานแทน',
+                shortLabel: 'งานแทน',
+                chipCls: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/45',
+                badgeCls: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40',
+                dotCls: 'bg-emerald-400'
+            }
+        };
         let pendingDeleteVenueId = null;
         let docExtraItems = [];
 
@@ -1056,6 +1090,8 @@
                 { id: 'v-1796777091352-0', name: 'YAKYAI', dayOfWeek: 3, pay: 6700, pieces: 4, time: '21:30 - 23:00', active: true },
                 { id: 'v-1796776992540-0', name: 'THE MOMENT PATTAYA', dayOfWeek: 5, pay: 5500, pieces: 4, time: '21:30 - 23:00', active: true }
             ],
+            venuePiecesMap: {},
+            gigPiecesMap: {},
             pausedRecurringKeys: [],
             recurringOverrides: {},
             oneOffGigs: [],
@@ -1139,6 +1175,64 @@
             const parsed = Number(rawValue);
             if (Number.isFinite(parsed) && parsed >= 1) return Math.round(parsed);
             return getDefaultBandPieces();
+        }
+
+        function loadScheduleMetaCache() {
+            try {
+                const raw = localStorage.getItem(LOCAL_META_STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed && typeof parsed === 'object') {
+                    if (parsed.venuePiecesMap && typeof parsed.venuePiecesMap === 'object') {
+                        state.venuePiecesMap = parsed.venuePiecesMap;
+                    }
+                    if (parsed.gigPiecesMap && typeof parsed.gigPiecesMap === 'object') {
+                        state.gigPiecesMap = parsed.gigPiecesMap;
+                    }
+                    if (parsed.recurringOverrides && typeof parsed.recurringOverrides === 'object') {
+                        state.recurringOverrides = parsed.recurringOverrides;
+                    }
+                    if (Array.isArray(parsed.pausedRecurringKeys)) {
+                        state.pausedRecurringKeys = parsed.pausedRecurringKeys;
+                    }
+                }
+            } catch (_) {}
+        }
+
+        function persistScheduleMetaCache() {
+            try {
+                state.regularVenues.forEach((v) => {
+                    state.venuePiecesMap[v.id] = normalizePiecesCount(v.pieces);
+                });
+                state.oneOffGigs.forEach((g) => {
+                    state.gigPiecesMap[g.id] = normalizePiecesCount(g.pieces);
+                });
+                localStorage.setItem(LOCAL_META_STORAGE_KEY, JSON.stringify({
+                    venuePiecesMap: state.venuePiecesMap,
+                    gigPiecesMap: state.gigPiecesMap,
+                    recurringOverrides: state.recurringOverrides,
+                    pausedRecurringKeys: state.pausedRecurringKeys
+                }));
+            } catch (_) {}
+        }
+
+        function applyScheduleMetaCacheToState() {
+            state.regularVenues.forEach((v) => {
+                if (state.venuePiecesMap[v.id] != null) {
+                    v.pieces = normalizePiecesCount(state.venuePiecesMap[v.id]);
+                }
+            });
+            state.oneOffGigs.forEach((g) => {
+                if (state.gigPiecesMap[g.id] != null) {
+                    g.pieces = normalizePiecesCount(state.gigPiecesMap[g.id]);
+                }
+            });
+        }
+
+        function getGigTypeDisplay(ev) {
+            if (!ev) return GIG_TYPE_META.event;
+            if (ev.isRecurring) return GIG_TYPE_META.regular_extra;
+            return GIG_TYPE_META[ev.type] || GIG_TYPE_META.event;
         }
 
         function openModal(id) {
@@ -1257,6 +1351,7 @@
                 day_of_week: Number(v.dayOfWeek ?? 5),
                 show_time: String(v.time || '21:00 - 23:30'),
                 pay: Number(v.pay || 0),
+                pieces: normalizePiecesCount(v.pieces),
                 active: v.active !== false
             };
         }
@@ -1269,6 +1364,7 @@
                 gig_type: String(g.type || 'event'),
                 show_time: String(g.time || '20:00 - 22:00'),
                 pay: Number(g.pay || 0),
+                pieces: normalizePiecesCount(g.pieces),
                 location: String(g.location || ''),
                 source_doc_record_id: String(g.sourceDocRecordId || '')
             };
@@ -1338,7 +1434,15 @@
         async function upsertRowsToSupabase(table, rows) {
             if (!supabaseClient || !rows || !rows.length) return;
             try {
-                await supabaseClient.from(table).upsert(rows, { onConflict: 'id' });
+                const { error } = await supabaseClient.from(table).upsert(rows, { onConflict: 'id' });
+                if (error && (table === 'venues' || table === 'gigs')) {
+                    const fallbackRows = rows.map((row) => {
+                        const copy = { ...row };
+                        delete copy.pieces;
+                        return copy;
+                    });
+                    await supabaseClient.from(table).upsert(fallbackRows, { onConflict: 'id' });
+                }
             } catch (err) {
                 console.warn(`Upsert ${table} warning:`, err);
             }
@@ -1383,7 +1487,7 @@
                         dayOfWeek: Number(r.day_of_week ?? 5),
                         time: r.show_time || '21:00 - 23:30',
                         pay: Number(r.pay || 0),
-                        pieces: normalizePiecesCount(r.pieces ?? prevPieces.get(r.id)),
+                        pieces: normalizePiecesCount(r.pieces ?? state.venuePiecesMap[r.id] ?? prevPieces.get(r.id)),
                         active: r.active !== false
                     }));
                 } else if (state.regularVenues.length) {
@@ -1402,7 +1506,7 @@
                             type: r.gig_type || 'event',
                             time: r.show_time || '20:00 - 22:00',
                             pay: Number(r.pay || 0),
-                            pieces: normalizePiecesCount(r.pieces ?? prev.pieces),
+                            pieces: normalizePiecesCount(r.pieces ?? state.gigPiecesMap[r.id] ?? prev.pieces),
                             location: r.location || '',
                             sourceDocRecordId: srcDocId,
                             confirmed: r.gig_type !== 'event' ? true : Boolean(srcDocId)
@@ -1464,6 +1568,7 @@
                         .filter((p) => p && typeof p === 'object');
                 }
 
+                persistScheduleMetaCache();
                 const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
                 setSyncPill(true, `ซิงค์แล้ว ${nowTime}`);
                 renderAll();
@@ -1613,6 +1718,7 @@
                     touched.push(created);
                 });
             }
+            persistScheduleMetaCache();
             upsertRowsToSupabase('venues', touched.map(mapVenueToRow));
             closeModal('venue-modal');
             renderAll();
@@ -1636,28 +1742,68 @@
             }
             pendingDeleteVenueId = null;
             state.regularVenues = state.regularVenues.filter((v) => v.id !== venueId);
+            delete state.venuePiecesMap[venueId];
+            persistScheduleMetaCache();
             deleteRowFromSupabase('venues', venueId);
             renderAll();
             showToast('ลบร้านประจำเรียบร้อยแล้ว');
         }
 
-        // Gig CRUD
         function getSelectedRecurringScope() {
             const checked = document.querySelector('input[name="gig-recurring-scope"]:checked');
             return checked ? checked.value : 'single';
         }
 
-        function openGigModal(ev = null, presetDate = '') {
+        // Gig CRUD (with Single Day vs All Recurring Scope & Event Confirmation Rule)
+        function openGigModal(ev = null, presetDate = '', presetType = 'event') {
             const isRecurring = Boolean(ev && ev.isRecurring);
+            const isExisting = Boolean(ev);
+            const lockedType = isRecurring ? 'regular_extra' : (ev ? (ev.type || 'event') : (presetType || 'event'));
+            const initialDateStr = ev ? ev.date : (presetDate || formatDateISO(new Date()));
+
             document.getElementById('gig-modal-title').textContent = ev
-                ? (isRecurring ? 'แก้ไขคิวงานประจำ' : 'แก้ไขคิวงาน')
-                : 'เพิ่มคิวงานใหม่';
+                ? (isRecurring ? 'รายละเอียด / แก้ไขคิวงานประจำ' : 'รายละเอียด / แก้ไขคิวงาน')
+                : 'เพิ่มคิวงาน / ร้านประจำ';
             document.getElementById('gig-edit-id').value = ev && !isRecurring ? ev.id : '';
             document.getElementById('gig-rec-venue-id').value = isRecurring ? ev.venueId : '';
             document.getElementById('gig-rec-date').value = isRecurring ? ev.date : '';
             document.getElementById('gig-title').value = ev ? ev.title : '';
-            document.getElementById('gig-date').value = ev ? ev.date : (presetDate || formatDateISO(new Date()));
-            document.getElementById('gig-type').value = ev && !isRecurring ? (ev.type || 'event') : 'event';
+            document.getElementById('gig-date').value = initialDateStr;
+
+            // Pre-check weekday matching the selected date when creating a new recurring venue
+            const [iy, im, id] = initialDateStr.split('-').map(Number);
+            const defaultDow = (iy && im && id) ? new Date(iy, im - 1, id).getDay() : 5;
+            document.querySelectorAll('input[name="gig-regular-days"]').forEach((cb) => {
+                cb.checked = !isExisting && Number(cb.value) === defaultDow;
+            });
+
+            const typeSelectEl = document.getElementById('gig-type');
+            const typeLockedBadgeEl = document.getElementById('gig-type-locked-badge');
+            typeSelectEl.value = lockedType;
+
+            if (isExisting) {
+                const meta = getGigTypeDisplay(ev);
+                typeSelectEl.classList.add('hidden');
+                typeSelectEl.disabled = false;
+                if (typeLockedBadgeEl) {
+                    typeLockedBadgeEl.className = `w-full rounded-xl px-3 py-2 text-xs sm:text-sm font-bold border flex items-center justify-between gap-2 ${meta.badgeCls}`;
+                    typeLockedBadgeEl.innerHTML = `
+                        <span class="inline-flex items-center gap-1.5 truncate">
+                            <span class="w-2 h-2 rounded-full ${meta.dotCls} shrink-0"></span>
+                            <span class="truncate">${meta.label}</span>
+                        </span>
+                        <button type="button" onclick="unlockGigTypeEdit()" class="px-2 py-0.5 rounded-lg bg-black/25 hover:bg-black/40 text-[10px] font-bold inline-flex items-center gap-1 shrink-0 transition">
+                            <i data-lucide="pencil" class="w-2.5 h-2.5"></i> แก้ไข
+                        </button>
+                    `;
+                    typeLockedBadgeEl.classList.remove('hidden');
+                }
+            } else {
+                typeSelectEl.disabled = false;
+                typeSelectEl.classList.remove('hidden');
+                if (typeLockedBadgeEl) typeLockedBadgeEl.classList.add('hidden');
+            }
+
             document.getElementById('gig-time').value = ev ? ev.time : '20:00 - 22:00';
             document.getElementById('gig-pay').value = ev ? String(ev.pay || 0) : '0';
             document.getElementById('gig-pieces').value = String(ev ? normalizePiecesCount(ev.pieces) : getDefaultBandPieces());
@@ -1676,12 +1822,35 @@
             openModal('gig-modal');
         }
 
+        function unlockGigTypeEdit() {
+            const typeSelectEl = document.getElementById('gig-type');
+            const typeLockedBadgeEl = document.getElementById('gig-type-locked-badge');
+            if (typeLockedBadgeEl) typeLockedBadgeEl.classList.add('hidden');
+            if (typeSelectEl) {
+                typeSelectEl.disabled = false;
+                typeSelectEl.classList.remove('hidden');
+                typeSelectEl.focus();
+            }
+            handleGigTypeChange(false);
+        }
+
         function handleGigTypeChange(isRecurring = false) {
             const typeVal = document.getElementById('gig-type')?.value || 'event';
+            const editId = document.getElementById('gig-edit-id')?.value || '';
+            const recVenueId = document.getElementById('gig-rec-venue-id')?.value || '';
+            const isCreatingNew = !editId && !recVenueId && !isRecurring;
+
             const warnBox = document.getElementById('gig-event-warning-box');
-            if (!warnBox) return;
-            const showWarn = !isRecurring && typeVal === 'event';
-            warnBox.classList.toggle('hidden', !showWarn);
+            if (warnBox) {
+                const showWarn = typeVal === 'event';
+                warnBox.classList.toggle('hidden', !showWarn);
+            }
+
+            const regDaysBox = document.getElementById('gig-regular-days-box');
+            if (regDaysBox) {
+                const showRegDays = isCreatingNew && typeVal === 'regular_extra';
+                regDaysBox.classList.toggle('hidden', !showRegDays);
+            }
             refreshIcons();
         }
 
@@ -1720,7 +1889,26 @@
 
             if (recVenueId && recDate) {
                 const scope = getSelectedRecurringScope();
-                if (scope === 'all') {
+                if (type !== 'regular_extra') {
+                    // เปลี่ยนประเภทจากงานร้านประจำเป็น EVENT / ซ้อมวง / งานแทน
+                    const key = `${recVenueId}__${recDate}`;
+                    if (scope === 'all') {
+                        state.regularVenues = state.regularVenues.filter((v) => v.id !== recVenueId);
+                        delete state.venuePiecesMap[recVenueId];
+                        deleteRowFromSupabase('venues', recVenueId);
+                    } else {
+                        if (!state.pausedRecurringKeys.includes(key)) state.pausedRecurringKeys.push(key);
+                        delete state.recurringOverrides[key];
+                    }
+                    const isConfirmed = type !== 'event';
+                    const convertedGig = { id: `g-${Date.now()}`, title, date, type, time, pay, pieces, location, confirmed: isConfirmed };
+                    state.oneOffGigs.push(convertedGig);
+                    persistScheduleMetaCache();
+                    upsertRowsToSupabase('gigs', [mapGigToRow(convertedGig)]);
+                    showToast(isConfirmed
+                        ? `เปลี่ยนประเภทคิว "${title}" เรียบร้อยแล้ว`
+                        : `เปลี่ยนเป็น EVENT "${title}" (ยังไม่คอนเฟิร์ม) แล้ว กรุณาออกใบเสนอราคาในหน้าเอกสาร`);
+                } else if (scope === 'all') {
                     const venueObj = state.regularVenues.find((v) => v.id === recVenueId);
                     if (venueObj) {
                         venueObj.name = title;
@@ -1730,31 +1918,56 @@
                         Object.keys(state.recurringOverrides).forEach((k) => {
                             if (k.startsWith(`${recVenueId}__`)) delete state.recurringOverrides[k];
                         });
+                        persistScheduleMetaCache();
                         upsertRowsToSupabase('venues', [mapVenueToRow(venueObj)]);
                     }
                     showToast(`อัปเดตร้านประจำ "${title}" (${pieces} ชิ้น) ทุกสัปดาห์แล้ว`);
                 } else {
-                    state.recurringOverrides[`${recVenueId}__${recDate}`] = { title, time, pay, pieces, location };
-                    showToast(`บันทึกการแก้ไขเฉพาะวันที่ ${recDate} (${pieces} ชิ้น) แล้ว`);
+                    const key = `${recVenueId}__${recDate}`;
+                    state.recurringOverrides[key] = { title, time, pay, pieces, location };
+                    persistScheduleMetaCache();
+                    showToast(`แก้ไขเฉพาะวันที่ ${recDate} (${pieces} ชิ้น) เรียบร้อยแล้ว`);
                 }
             } else if (editId) {
                 const target = state.oneOffGigs.find((g) => g.id === editId);
                 if (target) {
-                    const confirmed = type !== 'event' ? true : Boolean(target.confirmed && target.sourceDocRecordId);
-                    Object.assign(target, { title, date, type, time, pay, pieces, location, confirmed });
+                    const isConfirmed = type !== 'event' ? true : Boolean(target.sourceDocRecordId);
+                    Object.assign(target, { title, date, type, time, pay, pieces, location, confirmed: isConfirmed });
+                    persistScheduleMetaCache();
                     upsertRowsToSupabase('gigs', [mapGigToRow(target)]);
                 }
-                showToast(type === 'event' && !target?.confirmed
-                    ? `บันทึก "${title}" สถานะสีแดง "ยังไม่คอนเฟิร์ม" (รอออกใบเสนอราคา/ใบแจ้งหนี้)`
-                    : `อัปเดตคิว "${title}" (${pieces} ชิ้น) แล้ว`);
+                showToast(`อัปเดตคิว "${title}" (${pieces} ชิ้น) แล้ว`);
             } else {
-                const isConfirmed = type !== 'event';
-                const created = { id: `g-${Date.now()}`, title, date, type, time, pay, pieces, location, confirmed: isConfirmed };
-                state.oneOffGigs.push(created);
-                upsertRowsToSupabase('gigs', [mapGigToRow(created)]);
-                showToast(isConfirmed
-                    ? `เพิ่มคิว "${title}" (${pieces} ชิ้น) แล้ว`
-                    : `ลงคิว EVENT "${title}" แบบสีแดง "ยังไม่คอนเฟิร์ม" แล้ว (กรุณาออกใบเสนอราคาและจบใบแจ้งหนี้ในหน้าเอกสาร)`);
+                const selectedRegularDays = type === 'regular_extra'
+                    ? Array.from(document.querySelectorAll('input[name="gig-regular-days"]:checked'))
+                        .map((cb) => Number(cb.value))
+                        .filter((d) => Number.isInteger(d) && d >= 0 && d <= 6)
+                    : [];
+
+                if (type === 'regular_extra' && selectedRegularDays.length > 0) {
+                    const createdVenues = selectedRegularDays.map((dayOfWeek, idx) => ({
+                        id: `v-${Date.now()}-${idx}`,
+                        name: title,
+                        dayOfWeek,
+                        pay,
+                        pieces,
+                        time,
+                        active: true
+                    }));
+                    state.regularVenues.push(...createdVenues);
+                    persistScheduleMetaCache();
+                    upsertRowsToSupabase('venues', createdVenues.map(mapVenueToRow));
+                    showToast(`เพิ่มร้านประจำ "${title}" (${selectedRegularDays.length} วัน/สัปดาห์ • ${pieces} ชิ้น) แล้ว`);
+                } else {
+                    const isConfirmed = type !== 'event';
+                    const created = { id: `g-${Date.now()}`, title, date, type, time, pay, pieces, location, confirmed: isConfirmed };
+                    state.oneOffGigs.push(created);
+                    persistScheduleMetaCache();
+                    upsertRowsToSupabase('gigs', [mapGigToRow(created)]);
+                    showToast(isConfirmed
+                        ? `เพิ่มคิว "${title}" (${pieces} ชิ้น) แล้ว`
+                        : `ลงคิว EVENT "${title}" แบบสีแดง "ยังไม่คอนเฟิร์ม" แล้ว (กรุณาออกใบเสนอราคาและจบใบแจ้งหนี้ในหน้าเอกสาร)`);
+                }
             }
 
             closeModal('gig-modal');
@@ -1770,15 +1983,20 @@
                 const scope = getSelectedRecurringScope();
                 if (scope === 'all') {
                     state.regularVenues = state.regularVenues.filter((v) => v.id !== recVenueId);
+                    delete state.venuePiecesMap[recVenueId];
+                    persistScheduleMetaCache();
                     deleteRowFromSupabase('venues', recVenueId);
                     showToast('ลบร้านประจำทั้งหมดทุกสัปดาห์เรียบร้อยแล้ว');
                 } else {
                     const key = `${recVenueId}__${recDate}`;
                     if (!state.pausedRecurringKeys.includes(key)) state.pausedRecurringKeys.push(key);
+                    persistScheduleMetaCache();
                     showToast(`งดคิวเล่นประจำเฉพาะวันที่ ${recDate} แล้ว`);
                 }
             } else if (editId) {
                 state.oneOffGigs = state.oneOffGigs.filter((g) => g.id !== editId);
+                delete state.gigPiecesMap[editId];
+                persistScheduleMetaCache();
                 deleteRowFromSupabase('gigs', editId);
                 showToast('ลบคิวงานเรียบร้อยแล้ว');
             }
@@ -2156,59 +2374,92 @@
                 </div>
             `;
         }
-
-        function printContractDocument() {
-            window.print();
+        function isIncomeEligibleGig(ev) {
+            if (!ev) return false;
+            if (!ev.isRecurring && ev.type === 'rehearsal') return false;
+            return true;
         }
 
-        function saveDocumentRecord() {
-            const d = getCurrentDocSummary();
-            const rec = {
-                id: `doc-${Date.now()}`,
-                ...d,
-                statusQuotation: 'รอส่ง',
-                statusContract: 'รอส่ง',
-                statusInvoice: 'รอส่ง',
-                statusReceipt: 'รอส่ง'
-            };
-            state.documentRecords.unshift(rec);
-            upsertRowsToSupabase('documents', [mapDocToRow(rec)]);
-            renderDocuments();
-            showToast('สร้างชุดเอกสาร 4 ฉบับเรียบร้อยแล้ว');
-        }
+        function buildIncomeAnalyticsChartHTML(year, month) {
+            const allGigsInMonth = getMonthEvents(year, month).filter((ev) => !isGigUnconfirmedEvent(ev) && isIncomeEligibleGig(ev));
+            const categories = [
+                {
+                    key: 'regular_extra',
+                    label: 'งานร้านประจำ',
+                    color: '#fbbf24',
+                    dotCls: 'bg-amber-400',
+                    events: allGigsInMonth.filter((e) => e.isRecurring || e.type === 'regular_extra')
+                },
+                {
+                    key: 'event',
+                    label: 'EVENT (งานจ้าง)',
+                    color: '#38bdf8',
+                    dotCls: 'bg-sky-400',
+                    events: allGigsInMonth.filter((e) => !e.isRecurring && e.type === 'event')
+                },
+                {
+                    key: 'sub',
+                    label: 'งานแทน',
+                    color: '#34d399',
+                    dotCls: 'bg-emerald-400',
+                    events: allGigsInMonth.filter((e) => !e.isRecurring && e.type === 'sub')
+                }
+            ].map((cat) => ({
+                ...cat,
+                count: cat.events.length,
+                amount: cat.events.reduce((s, e) => s + Number(e.pay || 0), 0)
+            }));
 
-        function updateDocSubStatus(docId, field, value) {
-            const rec = state.documentRecords.find((x) => x.id === docId);
-            if (!rec) return;
-            rec[field] = value;
+            const totalMonthPay = categories.reduce((s, c) => s + c.amount, 0);
+            const totalMonthJobs = categories.reduce((s, c) => s + c.count, 0);
+            const radius = 52;
+            const circumference = 2 * Math.PI * radius;
+            let cumulativeOffset = 0;
 
-            const shouldSyncGig = rec.statusInvoice === 'ลงตารางคิว (วางมัดจำ)' || rec.statusReceipt === 'งานแล้วเสร็จ';
-            const existingIdx = state.oneOffGigs.findIndex((g) => g.sourceDocRecordId === docId);
-            if (shouldSyncGig) {
-                const gigObj = {
-                    id: existingIdx >= 0 ? state.oneOffGigs[existingIdx].id : `g-doc-${Date.now()}`,
-                    title: `${rec.eventName} (${rec.clientName})`,
-                    date: rec.eventDate,
-                    type: 'event',
-                    time: rec.eventTime,
-                    pay: Number(rec.grandTotal || 0),
-                    pieces: getDefaultBandPieces(),
-                    location: rec.address || rec.clientName,
-                    sourceDocRecordId: docId,
-                    confirmed: true
-                };
-                if (existingIdx >= 0) state.oneOffGigs[existingIdx] = gigObj;
-                else state.oneOffGigs.push(gigObj);
-                upsertRowsToSupabase('gigs', [mapGigToRow(gigObj)]);
-                showToast('ยืนยันคิว EVENT และซิงค์ลงปฏิทินเรียบร้อยแล้ว');
-            } else if (existingIdx >= 0) {
-                const removed = state.oneOffGigs[existingIdx];
-                state.oneOffGigs.splice(existingIdx, 1);
-                deleteRowFromSupabase('gigs', removed.id);
-            }
+            const donutSegments = totalMonthPay > 0
+                ? categories.filter((c) => c.amount > 0).map((c) => {
+                    const fraction = c.amount / totalMonthPay;
+                    const dash = fraction * circumference;
+                    const seg = `<circle cx="70" cy="70" r="${radius}" fill="transparent" stroke="${c.color}" stroke-width="18" stroke-dasharray="${dash} ${circumference}" stroke-dashoffset="${-cumulativeOffset}" stroke-linecap="butt"></circle>`;
+                    cumulativeOffset += dash;
+                    return seg;
+                }).join('')
+                : `<circle cx="70" cy="70" r="${radius}" fill="transparent" stroke="#27272a" stroke-width="18"></circle>`;
 
-            upsertRowsToSupabase('documents', [mapDocToRow(rec)]);
-            renderAll();
+            return `
+                <div class="lg:col-span-5 flex items-center justify-center p-3 rounded-xl bg-surface-800/70 border border-white/5">
+                    <div class="relative w-40 h-40 flex items-center justify-center">
+                        <svg viewBox="0 0 140 140" class="w-full h-full -rotate-90">
+                            ${donutSegments}
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
+                            <span class="text-[10px] text-zinc-400">ยอดรวมงานแสดง</span>
+                            <span class="text-sm font-extrabold text-white">฿${totalMonthPay.toLocaleString()}</span>
+                            <span class="text-[10px] text-amber-300 font-semibold">${totalMonthJobs} คิวงาน</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="lg:col-span-7 space-y-2.5">
+                    ${categories.map((c) => {
+                        const payPct = totalMonthPay > 0 ? Math.round((c.amount / totalMonthPay) * 100) : 0;
+                        const jobPct = totalMonthJobs > 0 ? Math.round((c.count / totalMonthJobs) * 100) : 0;
+                        return `
+                            <div class="p-3 rounded-xl bg-surface-800/80 border border-white/5 space-y-1.5">
+                                <div class="flex items-center justify-between text-xs">
+                                    <span class="font-bold text-white inline-flex items-center gap-2">
+                                        <span class="w-2.5 h-2.5 rounded-full ${c.dotCls}"></span>
+                                        ${c.label} <span class="text-zinc-400 font-normal">(${c.count} คิว • ${jobPct}%)</span>
+                                    </span>
+                                    <span class="font-extrabold text-zinc-100">฿${c.amount.toLocaleString()} <span class="text-[11px] text-zinc-400 font-normal">(${payPct}%)</span></span>
+                                </div>
+                                <div class="w-full h-2 rounded-full bg-white/5 overflow-hidden">
+                                    <div style="width:${payPct}%; background-color:${c.color}" class="h-full rounded-full transition-all"></div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
         }
 
         // Render Functions
@@ -2216,13 +2467,13 @@
             const now = new Date();
             const todayISO = formatDateISO(now);
             const monthEvents = getMonthEvents(now.getFullYear(), now.getMonth());
-            const confirmedMonthEvents = monthEvents.filter((ev) => !isGigUnconfirmedEvent(ev));
-            const realizedEvents = confirmedMonthEvents.filter((ev) => ev.date <= todayISO);
+            const incomeMonthEvents = monthEvents.filter((ev) => !isGigUnconfirmedEvent(ev) && isIncomeEligibleGig(ev));
+            const realizedEvents = incomeMonthEvents.filter((ev) => ev.date <= todayISO);
             const income = realizedEvents.reduce((s, e) => s + Number(e.pay || 0), 0);
-            const upcomingIncome = confirmedMonthEvents.filter((ev) => ev.date > todayISO).reduce((s, e) => s + Number(e.pay || 0), 0);
+            const upcomingIncome = incomeMonthEvents.filter((ev) => ev.date > todayISO).reduce((s, e) => s + Number(e.pay || 0), 0);
             const readySongs = state.songs.filter((s) => s.ready);
 
-            document.getElementById('kpi-gigs-count').textContent = `${monthEvents.length} งาน`;
+            document.getElementById('kpi-gigs-count').textContent = `${incomeMonthEvents.length} งาน`;
             document.getElementById('kpi-month-income').textContent = `฿${income.toLocaleString()}`;
             document.getElementById('kpi-income-sub').textContent = upcomingIncome > 0
                 ? `รอถึงวันเล่นอีก ฿${upcomingIncome.toLocaleString()}`
@@ -2236,17 +2487,18 @@
             upcomingEl.innerHTML = upcoming.length
                 ? upcoming.map((ev) => {
                     const unconfirmed = isGigUnconfirmedEvent(ev);
+                    const isRehearsal = !ev.isRecurring && ev.type === 'rehearsal';
                     return `
                         <div onclick="switchTab('schedule')" class="p-3 rounded-xl ${unconfirmed ? 'bg-rose-500/10 border-rose-500/35' : 'bg-surface-800 border-white/5'} hover:bg-surface-700/70 border flex items-center justify-between gap-2 cursor-pointer transition">
                             <div class="min-w-0">
                                 <div class="flex items-center gap-1.5 flex-wrap">
                                     <span class="text-sm font-bold ${unconfirmed ? 'text-rose-200' : 'text-white'} truncate">${ev.title}</span>
                                     ${unconfirmed ? '<span class="px-1.5 py-0.5 rounded bg-rose-500/25 text-rose-300 border border-rose-400/30 text-[10px] font-bold shrink-0">ยังไม่คอนเฟิร์ม</span>' : ''}
-                                    <span class="px-1.5 py-0.5 rounded bg-amber-400/15 text-amber-300 text-[10px] font-bold shrink-0">${normalizePiecesCount(ev.pieces)} ชิ้น</span>
+                                    ${isRehearsal ? '<span class="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 text-[10px] font-bold shrink-0">ซ้อมวง</span>' : `<span class="px-1.5 py-0.5 rounded bg-amber-400/15 text-amber-300 text-[10px] font-bold shrink-0">${normalizePiecesCount(ev.pieces)} ชิ้น</span>`}
                                 </div>
                                 <div class="text-xs text-zinc-400">${ev.date} • ${ev.time}</div>
                             </div>
-                            <span class="text-xs font-bold ${unconfirmed ? 'text-rose-300' : 'text-emerald-400'} shrink-0">฿${Number(ev.pay || 0).toLocaleString()}</span>
+                            <span class="text-xs font-bold ${isRehearsal ? 'text-purple-300' : (unconfirmed ? 'text-rose-300' : 'text-emerald-400')} shrink-0">${isRehearsal ? 'ซ้อมวง' : `฿${Number(ev.pay || 0).toLocaleString()}`}</span>
                         </div>
                     `;
                 }).join('')
@@ -2325,9 +2577,13 @@
 
                 const header = document.createElement('div');
                 header.className = 'flex items-center justify-between mb-1';
+                const mobileDotsHtml = dayEvents.slice(0, 3).map((ev) => {
+                    const dotColor = isGigUnconfirmedEvent(ev) ? 'bg-rose-400' : getGigTypeDisplay(ev).dotCls;
+                    return `<span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>`;
+                }).join('');
                 header.innerHTML = `
                     <span class="text-[11px] sm:text-xs font-bold ${isSelected || isToday ? 'text-amber-300' : 'text-zinc-300'}">${day}</span>
-                    ${dayEvents.length ? `<span class="sm:hidden w-1.5 h-1.5 rounded-full ${dayEvents.some((x) => isGigUnconfirmedEvent(x)) ? 'bg-rose-400' : 'bg-amber-400'}"></span>` : ''}
+                    ${dayEvents.length ? `<span class="sm:hidden inline-flex items-center gap-0.5">${mobileDotsHtml}</span>` : ''}
                 `;
                 cell.appendChild(header);
 
@@ -2336,15 +2592,10 @@
                 dayEvents.forEach((ev) => {
                     const chip = document.createElement('div');
                     const unconfirmed = isGigUnconfirmedEvent(ev);
+                    const typeMeta = getGigTypeDisplay(ev);
                     const colorCls = unconfirmed
                         ? 'bg-rose-500/25 text-rose-200 border-rose-500/50 font-semibold'
-                        : (ev.isRecurring || ev.type === 'regular_extra'
-                            ? 'bg-amber-400/20 text-amber-200 border-amber-400/30'
-                            : (ev.type === 'rehearsal'
-                                ? 'bg-purple-400/20 text-purple-200 border-purple-400/30'
-                                : (ev.type === 'sub'
-                                    ? 'bg-emerald-400/20 text-emerald-200 border-emerald-400/30'
-                                    : 'bg-sky-400/20 text-sky-200 border-sky-400/30')));
+                        : typeMeta.chipCls;
                     chip.className = `event-chip px-1 sm:px-1.5 py-0.5 sm:py-1 rounded-md border text-[9px] sm:text-[11px] leading-tight ${colorCls}`;
                     const shortTime = (ev.time || '').split('-')[0].trim();
                     chip.innerHTML = `
@@ -2370,10 +2621,18 @@
                 const selDayName = THAI_DAYS[new Date(sy, sm - 1, sd).getDay()];
                 const selEvents = getEventsForDate(selDate);
                 selectedPanel.innerHTML = `
+                    <div class="flex flex-wrap items-center gap-2 text-[11px] text-zinc-400 pb-1">
+                        <span class="font-semibold text-zinc-300">สัญลักษณ์สี:</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-400"></span>งานร้านประจำ</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-sky-400"></span>EVENT</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-purple-400"></span>ซ้อมวง</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span>งานแทน</span>
+                        <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-rose-400"></span>ยังไม่คอนเฟิร์ม</span>
+                    </div>
                     <div class="flex items-center justify-between gap-2">
                         <div>
                             <div class="text-xs font-bold text-amber-300">รายละเอียดวันที่ ${sd} ${THAI_MONTHS[sm - 1]} ${sy} (วัน${selDayName})</div>
-                            <div class="text-[11px] text-zinc-400">${selEvents.length ? `มีทั้งหมด ${selEvents.length} คิวงาน — แตะที่รายการเพื่อแก้ไข/ลบ` : 'ไม่มีคิวงานในวันนี้'}</div>
+                            <div class="text-[11px] text-zinc-400">${selEvents.length ? `มีทั้งหมด ${selEvents.length} คิวงาน — แตะที่รายการเพื่อดูรายละเอียดหรือแก้ไข` : 'ไม่มีคิวงานในวันนี้'}</div>
                         </div>
                         <button type="button" onclick="openGigModal(null, '${selDate}')" class="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-zinc-950 text-xs font-bold flex items-center gap-1 shrink-0 transition">
                             <i data-lucide="plus" class="w-3.5 h-3.5"></i> เพิ่มคิววันนี้
@@ -2384,10 +2643,12 @@
                             ${selEvents.map((ev) => {
                                 const unconfirmed = isGigUnconfirmedEvent(ev);
                                 const pieces = normalizePiecesCount(ev.pieces);
+                                const typeMeta = getGigTypeDisplay(ev);
                                 return `
                                     <div data-sel-ev-id="${ev.id}" class="sel-day-ev-card p-3 rounded-xl border cursor-pointer transition flex items-center justify-between gap-2.5 ${unconfirmed ? 'bg-rose-500/15 border-rose-500/45' : 'bg-surface-800 border-white/10 hover:border-amber-400/40'}">
-                                        <div class="min-w-0 space-y-0.5">
+                                        <div class="min-w-0 space-y-1">
                                             <div class="flex items-center gap-1.5 flex-wrap">
+                                                <span class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${typeMeta.badgeCls}">${typeMeta.shortLabel}</span>
                                                 <span class="text-sm font-bold ${unconfirmed ? 'text-rose-200' : 'text-white'} truncate">${ev.title}</span>
                                                 ${unconfirmed ? '<span class="px-1.5 py-0.5 rounded bg-rose-500/30 text-rose-200 text-[10px] font-bold">ยังไม่คอนเฟิร์ม</span>' : ''}
                                             </div>
@@ -2397,7 +2658,7 @@
                                         </div>
                                         <div class="text-right shrink-0">
                                             <div class="text-xs font-extrabold ${unconfirmed ? 'text-rose-300' : 'text-emerald-400'}">฿${Number(ev.pay || 0).toLocaleString()}</div>
-                                            <div class="text-[10px] text-zinc-400">แตะเพื่อแก้</div>
+                                            <div class="text-[10px] text-zinc-400">แตะเพื่อดู/แก้</div>
                                         </div>
                                     </div>
                                 `;
@@ -2558,7 +2819,7 @@
             const year = state.currentMonthDate.getFullYear();
             const month = state.currentMonthDate.getMonth();
             const todayISO = formatDateISO(new Date());
-            const allMonthEvents = getMonthEvents(year, month).filter((ev) => Number(ev.pay || 0) > 0);
+            const allMonthEvents = getMonthEvents(year, month).filter((ev) => isIncomeEligibleGig(ev) && Number(ev.pay || 0) > 0);
             const confirmedEvents = allMonthEvents.filter((ev) => !isGigUnconfirmedEvent(ev));
             const realizedEvents = confirmedEvents.filter((ev) => ev.date <= todayISO);
             const upcomingEvents = confirmedEvents.filter((ev) => ev.date > todayISO);
@@ -2610,6 +2871,14 @@
                         `;
                     }).join('')
                     : '<div class="col-span-full text-xs text-zinc-400 p-3 rounded-xl bg-surface-800/50 border border-white/10 text-center">ยังไม่มีคิวที่ถึงวันแสดงในเดือนนี้</div>';
+            }
+
+            // Finance Analytics Donut + Job Distribution Chart
+            const finChartBadge = document.getElementById('finance-chart-month-badge');
+            if (finChartBadge) finChartBadge.textContent = `${THAI_MONTHS[month]} ${year}`;
+            const finChartEl = document.getElementById('finance-analytics-chart');
+            if (finChartEl) {
+                finChartEl.innerHTML = buildIncomeAnalyticsChartHTML(year, month);
             }
 
             // Regular Venues List
@@ -2720,7 +2989,7 @@
             }
             for (let day = 1; day <= daysInMonth; day++) {
                 const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-                const dayEvents = getEventsForDate(dateStr).filter((e) => Number(e.pay || 0) > 0 && !isGigUnconfirmedEvent(e));
+                const dayEvents = getEventsForDate(dateStr).filter((e) => isIncomeEligibleGig(e) && Number(e.pay || 0) > 0 && !isGigUnconfirmedEvent(e));
                 const daySum = dayEvents.reduce((s, e) => s + Number(e.pay || 0), 0);
                 const isRealized = dateStr <= todayISO;
                 const cell = document.createElement('div');
@@ -2878,6 +3147,61 @@
                 : '<p class="col-span-full text-xs text-zinc-400">ยังไม่มีรายชื่อลูกค้าในฐานข้อมูล</p>';
         }
 
+        function saveDocumentRecord() {
+            const d = getCurrentDocSummary();
+            const rec = {
+                id: `doc-${Date.now()}`,
+                ...d,
+                statusQuotation: 'ส่งลูกค้าแล้ว',
+                statusContract: 'รอส่ง',
+                statusInvoice: 'รอส่ง',
+                statusReceipt: 'รอส่ง'
+            };
+            state.documentRecords.unshift(rec);
+            upsertRowsToSupabase('documents', [mapDocToRow(rec)]);
+            renderDocuments();
+            showToast('บันทึกชุดเอกสาร (4 ฉบับ) เรียบร้อยแล้ว');
+        }
+
+        function updateDocSubStatus(recId, field, value) {
+            const rec = state.documentRecords.find((r) => r.id === recId);
+            if (!rec) return;
+            rec[field] = value;
+
+            if (field === 'statusInvoice' && value === 'ลงตารางคิว (วางมัดจำ)') {
+                let linkedGig = state.oneOffGigs.find((g) => g.sourceDocRecordId === rec.id || (g.title === rec.eventName && g.date === rec.eventDate));
+                if (linkedGig) {
+                    linkedGig.confirmed = true;
+                    linkedGig.sourceDocRecordId = rec.id;
+                    linkedGig.pay = Number(rec.grandTotal || linkedGig.pay || 0);
+                } else {
+                    linkedGig = {
+                        id: `g-${Date.now()}`,
+                        title: rec.eventName,
+                        date: rec.eventDate,
+                        type: 'event',
+                        time: rec.eventTime || '20:00 - 22:00',
+                        pay: Number(rec.grandTotal || 0),
+                        pieces: getDefaultBandPieces(),
+                        location: rec.address || '',
+                        sourceDocRecordId: rec.id,
+                        confirmed: true
+                    };
+                    state.oneOffGigs.push(linkedGig);
+                }
+                persistScheduleMetaCache();
+                upsertRowsToSupabase('gigs', [mapGigToRow(linkedGig)]);
+                showToast(`ยืนยันคิว EVENT "${rec.eventName}" ลงตารางคิวเรียบร้อยแล้ว`);
+            }
+
+            upsertRowsToSupabase('documents', [mapDocToRow(rec)]);
+            renderAll();
+        }
+
+        function printContractDocument() {
+            window.print();
+        }
+
         function renderAll() {
             updateBandNameDisplay();
             renderDashboard();
@@ -2890,6 +3214,8 @@
         }
 
         window.onload = function () {
+            loadScheduleMetaCache();
+            applyScheduleMetaCacheToState();
             renderAll();
             syncAllWithSupabase(false);
         };
