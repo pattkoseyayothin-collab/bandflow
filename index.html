@@ -9,6 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -143,9 +144,13 @@
                     <i data-lucide="music" class="w-5 h-5"></i>
                 </div>
                 <div>
-                    <div class="flex items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
                         <h1 id="band-name-header" class="text-lg sm:text-xl font-extrabold tracking-tight text-white">The Velvet Groove</h1>
                         <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-400/15 text-amber-300 border border-amber-400/30">LIVE BAND OS</span>
+                        <button type="button" id="supabase-sync-pill" onclick="syncAllWithSupabase(true)" title="สถานะการซิงค์ Supabase (กดเพื่อซิงค์ใหม่)" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-400/15 text-emerald-300 border border-emerald-400/30 hover:bg-emerald-400/25 transition inline-flex items-center gap-1">
+                            <span id="supabase-sync-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                            <span id="supabase-sync-text">Supabase พร้อมซิงค์</span>
+                        </button>
                     </div>
                     <p class="text-xs text-zinc-400">จัดการคิวงาน คลังเพลง & Busk การเงิน รายรับ และ Tech Rider</p>
                 </div>
@@ -300,10 +305,10 @@
                 <div class="lg:col-span-6 glass-card rounded-2xl p-5 sm:p-6 space-y-4">
                     <div class="flex items-center justify-between border-b border-white/10 pb-3">
                         <h2 class="text-base font-bold text-white flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-                        <span>เพลงพร้อมเล่น & ค้นหาบน Busk</span>
-                    </h2>
-                    <button type="button" onclick="switchTab('songs')" class="text-xs font-semibold text-amber-400 hover:underline">จัดการคลังเพลง</button>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                            <span>เพลงพร้อมเล่น & ค้นหาบน Busk</span>
+                        </h2>
+                        <button type="button" onclick="switchTab('songs')" class="text-xs font-semibold text-amber-400 hover:underline">จัดการคลังเพลง</button>
                     </div>
                     <div id="dashboard-setlist-preview" class="space-y-2.5"></div>
                 </div>
@@ -828,24 +833,6 @@
                 </div>
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs text-zinc-400 mb-1">คีย์ที่เล่นจริง (Key)</label>
-                        <input type="text" id="song-key" value="C" required class="w-full bg-surface-800 border border-white/10 rounded-xl px-3 py-2 text-sm text-white">
-                    </div>
-                    <div>
-                        <label class="block text-xs text-zinc-400 mb-1">BPM</label>
-                        <input type="number" id="venue-bpm" min="40" max="260" value="120" class="w-full bg-surface-800 border border-white/10 rounded-xl px-3 py-2 text-sm text-white">
-                    </div>
-                </div>
-                <div>
-                    <label class="block text-xs text-zinc-400 mb-1">เวลาแสดง</label>
-                    <input type="text" id="venue-time" value="21:00 - 23:30" class="w-full bg-surface-800 border border-white/10 rounded-xl px-3 py-2 text-sm text-white">
-                </div>
-                <div class="flex justify-end gap-2 pt-2">
-                    <label class="block text-xs text-zinc-400 mb-1">ชื่องาน / รายการ</label>
-                    <input type="text" id="gig-title" required class="w-full bg-surface-800 border border-white/10 rounded-xl px-3 py-2 text-sm text-white">
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
                         <label class="block text-xs text-zinc-400 mb-1">วันที่</label>
                         <input type="date" id="gig-date" required class="w-full bg-surface-800 border border-white/10 rounded-xl px-3 py-2 text-sm text-white">
                     </div>
@@ -933,6 +920,29 @@
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeModal('song-modal')" class="px-4 py-2 rounded-xl bg-surface-800 text-xs text-zinc-300">ยกเลิก</button>
                     <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 text-xs font-bold text-zinc-950">บันทึกเพลง</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="member-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card rounded-2xl w-full max-w-md p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-white">เพิ่มสมาชิกในวง</h3>
+                <button type="button" onclick="closeModal('member-modal')" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="saveMember(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs text-zinc-400 mb-1">ชื่อสมาชิก</label>
+                    <input type="text" id="member-name" required class="w-full bg-surface-800 border border-white/10 rounded-xl px-3 py-2 text-sm text-white">
+                </div>
+                <div>
+                    <label class="block text-xs text-zinc-400 mb-1">ตำแหน่ง / เครื่องดนตรี</label>
+                    <input type="text" id="member-role" required class="w-full bg-surface-800 border border-white/10 rounded-xl px-3 py-2 text-sm text-white">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('member-modal')" class="px-4 py-2 rounded-xl bg-surface-800 text-xs text-zinc-300">ยกเลิก</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 text-xs font-bold text-zinc-950">บันทึก</button>
                 </div>
             </form>
         </div>
@@ -1094,6 +1104,14 @@
         const GEMINI_MODEL = 'gemini-3-flash-preview';
         const BAND_SOCIAL_URL = 'https://linktr.ee/TJQband';
 
+        // การตั้งค่าเชื่อมต่อ Supabase (ใช้เฉพาะ Project URL และ Publishable key สำหรับฝั่งเว็บเบราว์เซอร์)
+        const SUPABASE_URL = 'https://yeqqscblzyaggfffnsgs.supabase.co';
+        const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_4SehYQoJfW-so_wgOWTgKA_o9-dXIkq';
+
+        const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function' && SUPABASE_PUBLISHABLE_KEY && !SUPABASE_PUBLISHABLE_KEY.endsWith('...'))
+            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+            : null;
+
         const state = {
             bandName: 'The Velvet Groove',
             activeTab: 'dashboard',
@@ -1104,6 +1122,9 @@
             contractDocMode: 'quotation',
             selectedCrmId: 'c1',
             selectedRecordId: 'rec-1',
+            supabaseReady: Boolean(supabaseClient),
+            supabaseSyncing: false,
+            lastSupabaseSyncAt: '',
             crmContacts: [
                 {
                     id: 'c1',
@@ -1287,6 +1308,304 @@
 
         const THAI_DAYS = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
         const THAI_MONTHS = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+
+        function updateSupabaseSyncBadge(statusText = null, mode = 'ok') {
+            const textEl = document.getElementById('supabase-sync-text');
+            const dotEl = document.getElementById('supabase-sync-dot');
+            const pillEl = document.getElementById('supabase-sync-pill');
+            if (!textEl || !dotEl || !pillEl) return;
+
+            if (!supabaseClient) {
+                textEl.textContent = 'Supabase รอใส่คีย์เต็ม';
+                dotEl.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+                pillEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-400/15 text-amber-300 border border-amber-400/30 hover:bg-amber-400/25 transition inline-flex items-center gap-1';
+                return;
+            }
+
+            if (mode === 'syncing') {
+                textEl.textContent = statusText || 'กำลังซิงค์ Supabase...';
+                dotEl.className = 'w-1.5 h-1.5 rounded-full bg-sky-400 animate-pulse';
+                pillEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-400/15 text-sky-300 border border-sky-400/30 transition inline-flex items-center gap-1';
+                return;
+            }
+
+            if (mode === 'error') {
+                textEl.textContent = statusText || 'ซิงค์ไม่สำเร็จ (กดลองใหม่)';
+                dotEl.className = 'w-1.5 h-1.5 rounded-full bg-rose-400';
+                pillEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/15 text-rose-300 border border-rose-400/30 hover:bg-rose-500/25 transition inline-flex items-center gap-1';
+                return;
+            }
+
+            textEl.textContent = statusText || (state.lastSupabaseSyncAt ? `ซิงค์แล้ว ${state.lastSupabaseSyncAt}` : 'Supabase เชื่อมต่อแล้ว');
+            dotEl.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+            pillEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-400/15 text-emerald-300 border border-emerald-400/30 hover:bg-emerald-400/25 transition inline-flex items-center gap-1';
+        }
+
+        function mapVenueToRow(v) {
+            return {
+                id: String(v.id),
+                name: String(v.name || ''),
+                day_of_week: Number(v.dayOfWeek ?? 5),
+                show_time: String(v.time || '21:00 - 23:30'),
+                pay: Number(v.pay || 0),
+                active: v.active !== false
+            };
+        }
+
+        function mapGigToRow(g) {
+            return {
+                id: String(g.id),
+                title: String(g.title || ''),
+                gig_date: String(g.date || '2026-12-09'),
+                gig_type: String(g.type || 'event'),
+                show_time: String(g.time || '20:00 - 22:00'),
+                pay: Number(g.pay || 0),
+                location: String(g.location || ''),
+                source_doc_record_id: g.sourceDocRecordId ? String(g.sourceDocRecordId) : null
+            };
+        }
+
+        function mapSongToRow(s) {
+            return {
+                id: String(s.id),
+                title: String(s.title || ''),
+                artist: String(s.artist || ''),
+                song_key: String(s.key || 'C'),
+                bpm: Number(s.bpm || 120),
+                language: String(s.language || 'international'),
+                era: String(s.era || '2020s'),
+                ready: s.ready !== false,
+                in_busk: s.inBusk !== false,
+                busk_url: String(s.buskUrl || '')
+            };
+        }
+
+        function mapMemberToRow(m) {
+            return {
+                id: String(m.id),
+                name: String(m.name || ''),
+                role: String(m.role || '')
+            };
+        }
+
+        function mapGearToRow(g) {
+            return {
+                id: String(g.id),
+                category: g.category === 'venue' ? 'venue' : 'band',
+                name: String(g.name || ''),
+                qty: String(g.qty || '1'),
+                note: String(g.note || '')
+            };
+        }
+
+        function mapClientToRow(c) {
+            return {
+                id: String(c.id),
+                client_type: c.clientType === 'individual' ? 'individual' : 'company',
+                tax_id: String(c.taxId || ''),
+                address: String(c.address || ''),
+                vat_enabled: Boolean(c.vatEnabled),
+                name: String(c.name || ''),
+                contact: String(c.contact || ''),
+                status: String(c.status || 'lead'),
+                event_title: String(c.eventTitle || ''),
+                event_date: c.eventDate ? String(c.eventDate) : null,
+                budget: Number(c.budget || 0),
+                notes: String(c.notes || '')
+            };
+        }
+
+        function mapDocumentToRow(d) {
+            return {
+                id: String(d.id),
+                doc_mode: String(d.docMode || 'quotation'),
+                doc_status: String(d.docStatus || 'sent'),
+                doc_statuses: d.docStatuses || {},
+                client_type: d.clientType === 'individual' ? 'individual' : 'company',
+                tax_id: String(d.taxId || ''),
+                client_name: String(d.clientName || ''),
+                client_address: String(d.clientAddress || ''),
+                event_title: String(d.eventTitle || ''),
+                event_date: d.eventDate ? String(d.eventDate) : null,
+                event_time: String(d.eventTime || ''),
+                total_fee: Number(d.totalFee || 0),
+                deposit_fee: Number(d.depositFee || 0),
+                extra_items: Array.isArray(d.extraItems) ? d.extraItems : [],
+                vat_enabled: Boolean(d.vatEnabled),
+                grand_total: Number(d.grandTotal || 0),
+                notes: String(d.notes || ''),
+                updated_at: String(d.updatedAt || getNowStamp())
+            };
+        }
+
+        async function upsertRowsToSupabase(table, rows) {
+            if (!supabaseClient || !Array.isArray(rows) || !rows.length) return;
+            const { error } = await supabaseClient.from(table).upsert(rows, { onConflict: 'id' });
+            if (error) throw error;
+        }
+
+        async function deleteRowFromSupabase(table, id) {
+            if (!supabaseClient || !id) return;
+            const { error } = await supabaseClient.from(table).delete().eq('id', id);
+            if (error) throw error;
+        }
+
+        async function syncAllWithSupabase(showFeedback = false) {
+            if (!supabaseClient) {
+                updateSupabaseSyncBadge();
+                if (showFeedback) {
+                    showToast('โปรดใส่ Publishable key ตัวเต็มในโค้ด index.html ก่อนเพื่อเปิดการซิงค์สดกับ Supabase ครับ');
+                }
+                return;
+            }
+            if (state.supabaseSyncing) return;
+            state.supabaseSyncing = true;
+            updateSupabaseSyncBadge('กำลังซิงค์...', 'syncing');
+
+            try {
+                const tableNames = ['venues', 'gigs', 'songs', 'members', 'gear', 'clients', 'documents'];
+                const results = await Promise.all(
+                    tableNames.map((t) => supabaseClient.from(t).select('*'))
+                );
+                results.forEach((res) => {
+                    if (res.error) throw res.error;
+                });
+
+                const [vRes, gRes, sRes, mRes, eqRes, cRes, dRes] = results;
+
+                if (!vRes.data.length && state.regularVenues.length) {
+                    await upsertRowsToSupabase('venues', state.regularVenues.map(mapVenueToRow));
+                } else if (vRes.data.length) {
+                    state.regularVenues = vRes.data.map((r) => ({
+                        id: r.id,
+                        name: r.name,
+                        dayOfWeek: Number(r.day_of_week ?? 5),
+                        time: r.show_time || '21:00 - 23:30',
+                        pay: Number(r.pay || 0),
+                        active: r.active !== false
+                    }));
+                }
+
+                if (!gRes.data.length && state.oneOffGigs.length) {
+                    await upsertRowsToSupabase('gigs', state.oneOffGigs.map(mapGigToRow));
+                } else if (gRes.data.length) {
+                    state.oneOffGigs = gRes.data.map((r) => ({
+                        id: r.id,
+                        title: r.title,
+                        date: r.gig_date,
+                        type: r.gig_type || 'event',
+                        time: r.show_time || '20:00 - 22:00',
+                        pay: Number(r.pay || 0),
+                        location: r.location || '',
+                        sourceDocRecordId: r.source_doc_record_id || ''
+                    }));
+                }
+
+                if (!sRes.data.length && state.songs.length) {
+                    await upsertRowsToSupabase('songs', state.songs.map(mapSongToRow));
+                } else if (sRes.data.length) {
+                    state.songs = sRes.data.map((r) => ({
+                        id: r.id,
+                        title: r.title,
+                        artist: r.artist,
+                        key: r.song_key || 'C',
+                        bpm: Number(r.bpm || 120),
+                        language: r.language || 'international',
+                        era: r.era || '2020s',
+                        ready: r.ready !== false,
+                        inBusk: r.in_busk !== false,
+                        buskUrl: r.busk_url || ''
+                    }));
+                }
+
+                if (!mRes.data.length && state.members.length) {
+                    await upsertRowsToSupabase('members', state.members.map(mapMemberToRow));
+                } else if (mRes.data.length) {
+                    state.members = mRes.data.map((r) => ({
+                        id: r.id,
+                        name: r.name,
+                        role: r.role
+                    }));
+                }
+
+                if (!eqRes.data.length && state.gear.length) {
+                    await upsertRowsToSupabase('gear', state.gear.map(mapGearToRow));
+                } else if (eqRes.data.length) {
+                    state.gear = eqRes.data.map((r) => ({
+                        id: r.id,
+                        category: r.category === 'venue' ? 'venue' : 'band',
+                        name: r.name,
+                        qty: r.qty || '1',
+                        note: r.note || ''
+                    }));
+                }
+
+                if (!cRes.data.length && state.crmContacts.length) {
+                    await upsertRowsToSupabase('clients', state.crmContacts.map(mapClientToRow));
+                } else if (cRes.data.length) {
+                    state.crmContacts = cRes.data.map((r) => ({
+                        id: r.id,
+                        clientType: r.client_type === 'individual' ? 'individual' : 'company',
+                        taxId: r.tax_id || '',
+                        address: r.address || '',
+                        vatEnabled: Boolean(r.vat_enabled),
+                        name: r.name,
+                        contact: r.contact || '',
+                        status: r.status || 'lead',
+                        eventTitle: r.event_title || '',
+                        eventDate: r.event_date || '',
+                        budget: Number(r.budget || 0),
+                        notes: r.notes || ''
+                    }));
+                }
+
+                if (!dRes.data.length && state.documentRecords.length) {
+                    await upsertRowsToSupabase('documents', state.documentRecords.map(mapDocumentToRow));
+                } else if (dRes.data.length) {
+                    state.documentRecords = dRes.data.map((r) => ({
+                        id: r.id,
+                        docMode: r.doc_mode || 'quotation',
+                        docStatus: r.doc_status || 'sent',
+                        docStatuses: r.doc_statuses || {},
+                        clientType: r.client_type === 'individual' ? 'individual' : 'company',
+                        taxId: r.tax_id || '',
+                        clientName: r.client_name,
+                        clientAddress: r.client_address || '',
+                        eventTitle: r.event_title || '',
+                        eventDate: r.event_date || '',
+                        eventTime: r.event_time || '',
+                        totalFee: Number(r.total_fee || 0),
+                        depositFee: Number(r.deposit_fee || 0),
+                        extraItems: Array.isArray(r.extra_items) ? r.extra_items : [],
+                        vatEnabled: Boolean(r.vat_enabled),
+                        grandTotal: Number(r.grand_total || 0),
+                        notes: r.notes || '',
+                        updatedAt: r.updated_at || ''
+                    }));
+                }
+
+                const now = new Date();
+                state.lastSupabaseSyncAt = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+                updateSupabaseSyncBadge(null, 'ok');
+                renderAll();
+                if (showFeedback) {
+                    showToast('ซิงค์ข้อมูล 7 ตารางกับ Supabase สำเร็จแล้วครับ');
+                }
+            } catch (err) {
+                console.error('Supabase sync error:', err);
+                const isPermissionDenied = err && (err.code === '42501' || String(err.message || '').includes('permission denied'));
+                updateSupabaseSyncBadge(isPermissionDenied ? 'ติดสิทธิ์ตาราง (รัน SQL สิทธิ์)' : 'ซิงค์ไม่สำเร็จ (กดลองใหม่)', 'error');
+                if (showFeedback) {
+                    if (isPermissionDenied) {
+                        showToast('ติดสิทธิ์ตาราง Supabase (42501): กรุณารันสคริปต์ในไฟล์ supabase_permissions_fix.sql บน Supabase SQL Editor แล้วกดซิงค์ใหม่ครับ');
+                    } else {
+                        showToast('เชื่อมต่อหรือซิงค์ Supabase ไม่สำเร็จ กรุณาตรวจคีย์หรือ Policy ใน Supabase ครับ');
+                    }
+                }
+            } finally {
+                state.supabaseSyncing = false;
+            }
+        }
 
         function showToast(message) {
             const container = document.getElementById('toast-container');
@@ -1565,36 +1884,45 @@
                 return;
             }
 
+            const touchedVenues = [];
             if (id) {
                 const [firstDay, ...extraDays] = selectedDays;
                 const target = state.regularVenues.find((v) => v.id === id);
-                if (target) Object.assign(target, { name, dayOfWeek: firstDay, pay, time });
+                if (target) {
+                    Object.assign(target, { name, dayOfWeek: firstDay, pay, time });
+                    touchedVenues.push(target);
+                }
                 extraDays.forEach((dayOfWeek, idx) => {
-                    state.regularVenues.push({
+                    const created = {
                         id: `v-${Date.now()}-${idx}`,
                         name,
                         dayOfWeek,
                         pay,
                         time,
                         active: target ? Boolean(target.active) : true
-                    });
+                    };
+                    state.regularVenues.push(created);
+                    touchedVenues.push(created);
                 });
                 const dayLabels = selectedDays.map((d) => `วัน${THAI_DAYS[d]}`).join(', ');
                 showToast(`อัปเดตร้านประจำ "${name}" (${dayLabels}) แล้ว`);
             } else {
                 selectedDays.forEach((dayOfWeek, idx) => {
-                    state.regularVenues.push({
+                    const created = {
                         id: `v-${Date.now()}-${idx}`,
                         name,
                         dayOfWeek,
                         pay,
                         time,
                         active: true
-                    });
+                    };
+                    state.regularVenues.push(created);
+                    touchedVenues.push(created);
                 });
                 const dayLabels = selectedDays.map((d) => `วัน${THAI_DAYS[d]}`).join(', ');
                 showToast(`เพิ่มร้านงานประจำ "${name}" ใน ${dayLabels} (${selectedDays.length} วัน) แล้ว`);
             }
+            upsertRowsToSupabase('venues', touchedVenues.map(mapVenueToRow)).catch(() => {});
             closeModal('venue-modal');
             renderAll();
         }
@@ -1695,10 +2023,13 @@
                 showToast(`บันทึกการแก้ไขคิวประจำวันที่ ${recDate} แล้ว`);
             } else if (editId) {
                 const target = state.oneOffGigs.find((g) => g.id === editId);
-                if (target) Object.assign(target, { title, date, type, time, pay, location });
+                if (target) {
+                    Object.assign(target, { title, date, type, time, pay, location });
+                    upsertRowsToSupabase('gigs', [mapGigToRow(target)]).catch(() => {});
+                }
                 showToast(`อัปเดตคิว "${title}" แล้ว`);
             } else {
-                state.oneOffGigs.push({
+                const createdGig = {
                     id: `g-${Date.now()}`,
                     title,
                     date,
@@ -1706,7 +2037,9 @@
                     time,
                     pay,
                     location
-                });
+                };
+                state.oneOffGigs.push(createdGig);
+                upsertRowsToSupabase('gigs', [mapGigToRow(createdGig)]).catch(() => {});
                 showToast(`เพิ่มคิว "${title}" แล้ว`);
             }
 
@@ -1727,6 +2060,7 @@
                 showToast(`ยกเลิกคิวประจำเฉพาะวันที่ ${recDate} แล้ว`);
             } else if (editId) {
                 state.oneOffGigs = state.oneOffGigs.filter((g) => g.id !== editId);
+                deleteRowFromSupabase('gigs', editId).catch(() => {});
                 showToast('ลบคิวงานเรียบร้อยแล้ว');
             }
 
@@ -1749,8 +2083,6 @@
             const titleSlug = toSlugPart(cleanTitle);
             const artistSlug = toSlugPart(cleanArtist);
             if (!titleSlug && !artistSlug) return 'https://busk.town/songs';
-            // บน Busk.town เพลงสากลส่วนใหญ่ใช้ slug ชื่อเพลงอย่างเดียว (เช่น /songs/treasure, /songs/billie-jean)
-            // ส่วนเพลงไทยบางส่วนใช้ slug ชื่อเพลงตามด้วยชื่อศิลปิน/ชื่อย่อย (เช่น /songs/วัดปะหล่ะ-test-me)
             if (hasThai && titleSlug && artistSlug) {
                 return `https://busk.town/songs/${titleSlug}-${artistSlug}`;
             }
@@ -1903,6 +2235,7 @@
                 song.language = fallback.language;
                 song.era = fallback.era;
             }
+            upsertRowsToSupabase('songs', [mapSongToRow(song)]).catch(() => {});
             renderSongs();
         }
 
@@ -1915,6 +2248,8 @@
             }
             if (GEMINI_API_KEY) {
                 await Promise.all(state.songs.map((s) => analyzeSongWithAI(s.id)));
+            } else {
+                upsertRowsToSupabase('songs', state.songs.map(mapSongToRow)).catch(() => {});
             }
             renderSongs();
             showToast('วิเคราะห์ยุคและภาษาเพลงครบทั้งหมดแล้ว');
@@ -2003,11 +2338,12 @@
                 existingSong.inBusk = true;
                 existingSong.buskUrl = buskUrl;
                 existingSong.manualBuskUrl = hasManualUrl;
+                upsertRowsToSupabase('songs', [mapSongToRow(existingSong)]).catch(() => {});
                 showToast(`อัปเดตเพลง "${title}" (คีย์ ${key}) แล้ว`);
             } else {
                 targetId = `s-${Date.now()}`;
                 const initClass = heuristicClassifySong({ title, artist, era: '2010s' });
-                state.songs.unshift({
+                const createdSong = {
                     id: targetId,
                     title,
                     artist,
@@ -2019,7 +2355,9 @@
                     inBusk: true,
                     buskUrl,
                     manualBuskUrl: hasManualUrl
-                });
+                };
+                state.songs.unshift(createdSong);
+                upsertRowsToSupabase('songs', [mapSongToRow(createdSong)]).catch(() => {});
                 showToast(`เพิ่ม "${title}" (คีย์ ${key}) แล้ว วิเคราะห์ลิงก์เบื้องต้นให้พร้อมใช้งาน`);
             }
 
@@ -2033,6 +2371,7 @@
                     if (!targetSong.manualBuskUrl) {
                         targetSong.buskUrl = resolvedUrl;
                         targetSong.inBusk = true;
+                        upsertRowsToSupabase('songs', [mapSongToRow(targetSong)]).catch(() => {});
                         renderSongs();
                         renderDashboard();
                     }
@@ -2044,11 +2383,13 @@
             const song = state.songs.find((s) => s.id === songId);
             if (!song) return;
             song.ready = !song.ready;
+            upsertRowsToSupabase('songs', [mapSongToRow(song)]).catch(() => {});
             renderSongs();
         }
 
         function deleteSong(songId) {
             state.songs = state.songs.filter((s) => s.id !== songId);
+            deleteRowFromSupabase('songs', songId).catch(() => {});
             renderSongs();
             showToast('ลบเพลงออกจากคลังแล้ว');
         }
@@ -2097,10 +2438,11 @@
                 return;
             }
             const addedIds = [];
+            const createdRows = [];
             state.bulkParsedTemp.forEach((item, idx) => {
                 const id = `s-${Date.now()}-${idx}`;
                 const cls = heuristicClassifySong(item);
-                state.songs.unshift({
+                const newSong = {
                     id,
                     title: item.title,
                     artist: item.artist,
@@ -2111,9 +2453,12 @@
                     ready: true,
                     inBusk: true,
                     buskUrl: slugifyBuskSong(item.title, item.artist)
-                });
+                };
+                state.songs.unshift(newSong);
+                createdRows.push(mapSongToRow(newSong));
                 addedIds.push(id);
             });
+            upsertRowsToSupabase('songs', createdRows).catch(() => {});
             closeModal('bulk-import-modal');
             renderSongs();
             showToast(`นำเข้า ${addedIds.length} เพลงสำเร็จ และกำลังให้ AI วิเคราะห์ยุค...`);
@@ -2179,6 +2524,7 @@
             const v = state.regularVenues.find((item) => item.id === venueId);
             if (!v) return;
             v.active = !v.active;
+            upsertRowsToSupabase('venues', [mapVenueToRow(v)]).catch(() => {});
             renderAll();
             showToast(`${v.active ? 'เปิดเล่น' : 'หยุดเล่นชั่วคราว'} ร้าน ${v.name}`);
         }
@@ -2268,7 +2614,9 @@
             const name = document.getElementById('member-name').value.trim();
             const role = document.getElementById('member-role').value.trim();
             if (!name || !role) return;
-            state.members.push({ id: `m-${Date.now()}`, name, role });
+            const created = { id: `m-${Date.now()}`, name, role };
+            state.members.push(created);
+            upsertRowsToSupabase('members', [mapMemberToRow(created)]).catch(() => {});
             closeModal('member-modal');
             renderAll();
             showToast(`เพิ่มสมาชิก "${name}" แล้ว`);
@@ -2276,6 +2624,7 @@
 
         function deleteMember(id) {
             state.members = state.members.filter((m) => m.id !== id);
+            deleteRowFromSupabase('members', id).catch(() => {});
             renderAll();
         }
 
@@ -2297,7 +2646,9 @@
             const qty = document.getElementById('gear-qty').value.trim() || '1';
             const note = document.getElementById('gear-note').value.trim();
             if (!name) return;
-            state.gear.push({ id: `eq-${Date.now()}`, category, name, qty, note });
+            const created = { id: `eq-${Date.now()}`, category, name, qty, note };
+            state.gear.push(created);
+            upsertRowsToSupabase('gear', [mapGearToRow(created)]).catch(() => {});
             closeModal('gear-modal');
             renderMembers();
             showToast('บันทึกอุปกรณ์เรียบร้อยแล้ว');
@@ -2307,11 +2658,13 @@
             const item = state.gear.find((g) => g.id === id);
             if (!item) return;
             item.category = item.category === 'band' ? 'venue' : 'band';
+            upsertRowsToSupabase('gear', [mapGearToRow(item)]).catch(() => {});
             renderMembers();
         }
 
         function deleteGearItem(id) {
             state.gear = state.gear.filter((g) => g.id !== id);
+            deleteRowFromSupabase('gear', id).catch(() => {});
             renderMembers();
         }
 
@@ -2392,7 +2745,6 @@
             headerPrintLabel.textContent = 'พิมพ์ / บันทึก PDF';
         }
 
-        // สร้างชุดสถานะครบทั้ง 4 เอกสารของงานเดียว โดยให้เอกสารที่กำลังออกเริ่มที่ "ส่งลูกค้าแล้ว" และอีก 3 ใบตั้งต้นเป็น "รอส่ง"
         function buildInitialDocStatuses(activeMode = 'quotation') {
             const base = {
                 quotation: 'pending',
@@ -2474,7 +2826,6 @@
             refreshIcons();
         }
 
-        // สลับมุมมองในหน้าติดตามสถานะระหว่างแบบการ์ดและแบบตาราง
         function setDocRecordsViewMode(mode) {
             state.docRecordsViewMode = mode === 'table' ? 'table' : 'cards';
             const cardsBtn = document.getElementById('doc-records-view-cards-btn');
@@ -2503,7 +2854,7 @@
             const newId = `rec-${Date.now()}`;
             const activeDocMode = 'quotation';
             const docStatuses = buildInitialDocStatuses(activeDocMode);
-            state.documentRecords.unshift({
+            const createdRecord = {
                 id: newId,
                 docMode: activeDocMode,
                 docStatus: docStatuses[activeDocMode],
@@ -2522,7 +2873,9 @@
                 grandTotal: calc.grandTotal,
                 notes: f.notes,
                 updatedAt: getNowStamp()
-            });
+            };
+            state.documentRecords.unshift(createdRecord);
+            upsertRowsToSupabase('documents', [mapDocumentToRow(createdRecord)]).catch(() => {});
             state.selectedRecordId = newId;
             updateHeaderPrintButtonLabel();
             renderDocumentsDashboard();
@@ -2545,18 +2898,17 @@
             rec.docStatus = normalizedStatus;
             rec.updatedAt = getNowStamp();
 
-            // เมื่อใบแจ้งหนี้ลงตารางคิว (วางมัดจำ) ให้ขยับใบเสร็จรับเงินจาก "รอส่ง" เป็น "ส่งลูกค้าแล้ว" เพื่อเตรียมปิดงาน
             if (modeKey === 'invoice' && normalizedStatus === 'queued' && statuses.receipt === 'pending') {
                 statuses.receipt = 'sent';
             }
 
             const syncMsg = syncDocumentRecordToSchedule(rec);
+            upsertRowsToSupabase('documents', [mapDocumentToRow(rec)]).catch(() => {});
             updateHeaderPrintButtonLabel();
             renderAll();
             showToast(syncMsg || `อัปเดตสถานะ "${DOC_TYPE_NAMES[modeKey]}" ของ ${rec.clientName} เป็น "${getDocStatusMeta(normalizedStatus).label}" แล้ว`);
         }
 
-        // ทดลองเปลี่ยนใบแจ้งหนี้ของรายการแรกเป็น "ลงตารางคิว (วางมัดจำ)" แล้วพาไปดูผลบนหน้าตารางงาน/ปฏิทินทันที
         function runDemoQueueSyncAndJump() {
             const rec = state.documentRecords[0];
             if (!rec) {
@@ -2574,6 +2926,7 @@
             state.selectedRecordId = rec.id;
 
             syncDocumentRecordToSchedule(rec);
+            upsertRowsToSupabase('documents', [mapDocumentToRow(rec)]).catch(() => {});
             setScheduleViewMode('calendar');
             switchTab('schedule');
             showToast(`เดโม่สำเร็จ! ติ๊ก "ลงตารางคิว (วางมัดจำ)" ให้ ${rec.clientName} แล้วไปที่วันที่ ${rec.eventDate} บนปฏิทินเลยครับ`);
@@ -2592,11 +2945,11 @@
             };
             rec.updatedAt = getNowStamp();
             syncDocumentRecordToSchedule(rec);
+            upsertRowsToSupabase('documents', [mapDocumentToRow(rec)]).catch(() => {});
             renderAll();
             showToast(`รีเซ็ตสถานะของ ${rec.clientName} กลับเป็นสถานะเริ่มต้นและถอดคิวเดโม่ออกแล้วครับ`);
         }
 
-        // ซิงค์งานอีเว้นต์เข้าตารางงานอัตโนมัติเมื่อใบแจ้งหนี้เป็น "ลงตารางคิว (วางมัดจำ)" หรือใบเสร็จรับเงินเป็น "งานแล้วเสร็จ"
         function syncDocumentRecordToSchedule(rec) {
             if (!rec || !rec.id) return null;
             const statuses = ensureRecordDocStatuses(rec);
@@ -2620,11 +2973,12 @@
                     existingGig.time = rec.eventTime || 'ตามกำหนดการงาน';
                     existingGig.pay = payAmount;
                     existingGig.location = rec.clientAddress || rec.eventTitle || '-';
+                    upsertRowsToSupabase('gigs', [mapGigToRow(existingGig)]).catch(() => {});
                     return `อัปเดตคิวอีเว้นต์ "${rec.clientName}" ในตารางงานแล้ว (${getDocStatusMeta(statuses.invoice === 'queued' ? 'queued' : 'completed').label})`;
                 }
 
                 const newGigId = `g-doc-${rec.id}`;
-                state.oneOffGigs.push({
+                const createdGig = {
                     id: newGigId,
                     sourceDocRecordId: rec.id,
                     title: baseTitle,
@@ -2633,14 +2987,17 @@
                     time: rec.eventTime || 'ตามกำหนดการงาน',
                     pay: payAmount,
                     location: rec.clientAddress || rec.eventTitle || '-'
-                });
+                };
+                state.oneOffGigs.push(createdGig);
                 state.syncedDocumentGigMap[rec.id] = newGigId;
+                upsertRowsToSupabase('gigs', [mapGigToRow(createdGig)]).catch(() => {});
                 return `วางมัดจำแล้ว! เพิ่มคิวงาน "${baseTitle}" เข้าตารางงานอัตโนมัติ`;
             }
 
             if (existingGigId) {
                 state.oneOffGigs = state.oneOffGigs.filter((g) => g.id !== existingGigId);
                 delete state.syncedDocumentGigMap[rec.id];
+                deleteRowFromSupabase('gigs', existingGigId).catch(() => {});
                 return `อัปเดตสถานะของ "${rec.clientName}" และนำคิวอีเว้นต์ออกจากตารางงานแล้ว`;
             }
 
@@ -2729,6 +3086,7 @@
 
         function deleteDocumentRecord(recordId) {
             state.documentRecords = state.documentRecords.filter((r) => r.id !== recordId);
+            deleteRowFromSupabase('documents', recordId).catch(() => {});
             if (state.selectedRecordId === recordId) {
                 state.selectedRecordId = state.documentRecords[0]?.id || '';
             }
@@ -2881,7 +3239,6 @@
             }
         }
 
-        // คำนวณยอดฐานค่าจ้าง ภาษีมูลค่าเพิ่ม VAT 7% และยอดรวมสุทธิ
         function calculateVatBreakdown(totalFee, vatEnabled) {
             const base = Math.max(0, Number(totalFee) || 0);
             const vatAmount = vatEnabled ? Math.round(base * 0.07) : 0;
@@ -2889,7 +3246,6 @@
             return { base, vatAmount, grandTotal };
         }
 
-        // รวมค่าแสดงหลักและรายการเพิ่มเติมทั้งหมดเป็นยอดก่อน VAT
         function getContractSubtotalBase(formData = state.contractForm) {
             const mainFee = Math.max(0, Number(formData?.totalFee) || 0);
             const extras = Array.isArray(formData?.extraItems) ? formData.extraItems : [];
@@ -2958,7 +3314,6 @@
             return map[status] || map.pending;
         }
 
-        // คืนค่าข้อความและคลาสป้ายสถานะของลูกค้าในฐานข้อมูลผู้ว่าจ้าง
         function getCrmStatusMeta(status) {
             const map = {
                 lead: { label: 'สอบถาม / รอเสนอราคา', cls: 'bg-amber-400/15 text-amber-300 border border-amber-400/30' },
@@ -2968,7 +3323,6 @@
             return map[status] || map.lead;
         }
 
-        // ตัดคำต่อท้ายหรือวงเล็บที่ยาวเกินไป เพื่อให้เหลือเฉพาะชื่อบริษัทหรือชื่อบุคคลหลัก
         function cleanClientDisplayName(rawName) {
             const text = String(rawName || '').trim();
             if (!text) return '-';
@@ -3032,13 +3386,17 @@
             if (!name || name === '-' || !contact) return;
 
             let savedId = editId;
+            let savedItem = null;
             if (editId) {
                 const target = state.crmContacts.find((c) => c.id === editId);
-                if (target) Object.assign(target, { clientType, taxId, name, address, contact, status, eventTitle, eventDate, budget, vatEnabled, notes });
+                if (target) {
+                    Object.assign(target, { clientType, taxId, name, address, contact, status, eventTitle, eventDate, budget, vatEnabled, notes });
+                    savedItem = target;
+                }
                 showToast(`อัปเดตข้อมูลลูกค้า "${name}" ในฐานข้อมูลแล้ว`);
             } else {
                 savedId = `c-${Date.now()}`;
-                state.crmContacts.unshift({
+                savedItem = {
                     id: savedId,
                     clientType,
                     taxId,
@@ -3051,8 +3409,12 @@
                     budget,
                     vatEnabled,
                     notes
-                });
+                };
+                state.crmContacts.unshift(savedItem);
                 showToast(`เก็บข้อมูลผู้ว่าจ้าง "${name}" ไว้ในฐานข้อมูลแล้ว`);
+            }
+            if (savedItem) {
+                upsertRowsToSupabase('clients', [mapClientToRow(savedItem)]).catch(() => {});
             }
             state.selectedCrmId = savedId;
             closeModal('crm-modal');
@@ -3574,7 +3936,6 @@
             `;
         }
 
-        // วาดเส้นขอบโค้งมนบน Canvas สำหรับส่งออก Infographic JPEG
         function drawRoundedRect(ctx, x, y, w, h, r) {
             const radius = Math.min(r, w / 2, h / 2);
             ctx.beginPath();
@@ -3602,11 +3963,9 @@
             canvas.height = canvasHeight;
             const ctx = canvas.getContext('2d');
 
-            // พื้นหลังหลักแบบอ่อนสบายตา
             ctx.fillStyle = '#f8fafc';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // แบนเนอร์ส่วนหัวแบบ Infographic
             drawRoundedRect(ctx, 40, 32, 1000, 128, 22);
             ctx.fillStyle = '#111827';
             ctx.fill();
@@ -3633,7 +3992,6 @@
             ctx.font = '13px sans-serif';
             ctx.fillText('สมาชิกในวง', 872, 120);
 
-            // แถวการ์ดตำแหน่งสมาชิกวง
             ctx.fillStyle = '#334155';
             ctx.font = 'bold 16px sans-serif';
             ctx.fillText('1. สมาชิก & ตำแหน่งบนเวที (BAND LINEUP)', 40, 192);
@@ -3662,7 +4020,6 @@
                 ctx.fillText(m.role, cx + 14, cy + 48);
             });
 
-            // คอลัมน์ซ้าย: ของที่วงนำมาเอง
             const colW = 488;
             const listH = maxListRows * rowHeight + 64;
             drawRoundedRect(ctx, 40, listTopY - 36, colW, listH, 20);
@@ -3701,7 +4058,6 @@
                 });
             }
 
-            // คอลัมน์ขวา: สิ่งที่ขอให้ร้าน / ทีมซาวด์เตรียม
             const rightX = 552;
             drawRoundedRect(ctx, rightX, listTopY - 36, colW, listH, 20);
             ctx.fillStyle = '#fffbeb';
@@ -3739,7 +4095,6 @@
                 });
             }
 
-            // แถบท้าย Infographic
             const footerY = listTopY - 36 + listH + 18;
             ctx.fillStyle = '#64748b';
             ctx.font = '14px sans-serif';
@@ -3835,12 +4190,14 @@
             updateHeaderPrintButtonLabel();
             renderDocumentsDashboard();
             renderDocumentRecords();
+            updateSupabaseSyncBadge();
             refreshIcons();
         }
 
         window.addEventListener('DOMContentLoaded', () => {
             state.contractDocMode = 'quotation';
             renderAll();
+            syncAllWithSupabase(false);
         });
     </script>
 </body>
