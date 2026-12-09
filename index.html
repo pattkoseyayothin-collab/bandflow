@@ -145,7 +145,10 @@
                 </div>
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <h1 id="band-name-header" class="text-lg sm:text-xl font-extrabold tracking-tight text-white">The Velvet Groove</h1>
+                        <h1 id="band-name-header" class="text-lg sm:text-xl font-extrabold tracking-tight text-white">TJQ Band</h1>
+                        <button type="button" onclick="openBandNameModal()" title="เปลี่ยนชื่อวง" class="p-1.5 rounded-lg bg-surface-800 hover:bg-surface-850 border border-white/10 text-zinc-300 hover:text-amber-300 transition" aria-label="เปลี่ยนชื่อวง">
+                            <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                        </button>
                         <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-400/15 text-amber-300 border border-amber-400/30">LIVE BAND OS</span>
                         <button type="button" id="supabase-sync-pill" onclick="syncAllWithSupabase(true)" title="สถานะการซิงค์ Supabase (กดเพื่อซิงค์ใหม่)" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-400/15 text-emerald-300 border border-emerald-400/30 hover:bg-emerald-400/25 transition inline-flex items-center gap-1">
                             <span id="supabase-sync-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
@@ -218,7 +221,7 @@
                     </div>
                     <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-2">
-                            <span class="text-sm font-bold text-white">ช่องทางโซเชียลของวง (TJQ Band)</span>
+                            <span id="band-social-card-title" class="text-sm font-bold text-white">ช่องทางโซเชียลของวง (TJQ Band)</span>
                             <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-400/15 text-emerald-300">Linktree</span>
                         </div>
                         <a href="https://linktr.ee/TJQband" target="_blank" rel="noopener noreferrer" class="text-xs text-amber-300 hover:underline truncate block mt-0.5">https://linktr.ee/TJQband</a>
@@ -753,6 +756,26 @@
         </section>
     </main>
 
+    <!-- Band Name Edit Modal -->
+    <div id="band-name-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="glass-card rounded-2xl w-full max-w-md p-5 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-white">ตั้งชื่อวงดนตรีของคุณ</h3>
+                <button type="button" onclick="closeModal('band-name-modal')" class="text-zinc-400 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="saveBandName(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs text-zinc-400 mb-1">ชื่อวงดนตรี (แสดงบนหัวเว็บ เอกสาร และ Tech Rider)</label>
+                    <input type="text" id="band-name-input" required placeholder="เช่น TJQ Band" class="w-full bg-surface-800 border border-white/10 rounded-xl px-3 py-2 text-sm text-white">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('band-name-modal')" class="px-4 py-2 rounded-xl bg-surface-800 text-xs text-zinc-300">ยกเลิก</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-amber-500 text-xs font-bold text-zinc-950">บันทึกชื่อวง</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Modals -->
     <div id="venue-modal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
         <div class="glass-card rounded-2xl w-full max-w-md p-5 space-y-4">
@@ -1103,6 +1126,8 @@
         const GEMINI_API_KEY = '';
         const GEMINI_MODEL = 'gemini-3-flash-preview';
         const BAND_SOCIAL_URL = 'https://linktr.ee/TJQband';
+        const BAND_NAME_STORAGE_KEY = 'bandflow_custom_band_name';
+        const SUPABASE_SEED_STORAGE_KEY = 'bandflow_supabase_seeded_tables_v1';
 
         // การตั้งค่าเชื่อมต่อ Supabase (ใช้เฉพาะ Project URL และ Publishable key สำหรับฝั่งเว็บเบราว์เซอร์)
         const SUPABASE_URL = 'https://yeqqscblzyaggfffnsgs.supabase.co';
@@ -1112,8 +1137,33 @@
             ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
             : null;
 
+        function loadSavedBandName() {
+            try {
+                const saved = localStorage.getItem(BAND_NAME_STORAGE_KEY);
+                if (saved && saved.trim()) return saved.trim();
+            } catch (_) {}
+            return 'TJQ Band';
+        }
+
+        function getSeededTablesMap() {
+            try {
+                const raw = localStorage.getItem(SUPABASE_SEED_STORAGE_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch (_) {
+                return {};
+            }
+        }
+
+        function markTableSeeded(tableName) {
+            try {
+                const current = getSeededTablesMap();
+                current[tableName] = true;
+                localStorage.setItem(SUPABASE_SEED_STORAGE_KEY, JSON.stringify(current));
+            } catch (_) {}
+        }
+
         const state = {
-            bandName: 'The Velvet Groove',
+            bandName: loadSavedBandName(),
             activeTab: 'dashboard',
             currentMonthDate: new Date(2026, 11, 1),
             scheduleViewMode: 'calendar',
@@ -1309,6 +1359,34 @@
         const THAI_DAYS = ['อาทิตย์', 'จันทร์', 'อังคาร', 'พุธ', 'พฤหัสบดี', 'ศุกร์', 'เสาร์'];
         const THAI_MONTHS = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน', 'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
 
+        function updateBandNameDisplay() {
+            const headerEl = document.getElementById('band-name-header');
+            if (headerEl) headerEl.textContent = state.bandName;
+            const socialTitleEl = document.getElementById('band-social-card-title');
+            if (socialTitleEl) socialTitleEl.textContent = `ช่องทางโซเชียลของวง (${state.bandName})`;
+            document.title = `${state.bandName} — ระบบจัดการวงดนตรี & คิวงาน`;
+        }
+
+        function openBandNameModal() {
+            const input = document.getElementById('band-name-input');
+            if (input) input.value = state.bandName;
+            openModal('band-name-modal');
+        }
+
+        function saveBandName(e) {
+            e.preventDefault();
+            const input = document.getElementById('band-name-input');
+            const newName = (input?.value || '').trim();
+            if (!newName) return;
+            state.bandName = newName;
+            try {
+                localStorage.setItem(BAND_NAME_STORAGE_KEY, newName);
+            } catch (_) {}
+            closeModal('band-name-modal');
+            renderAll();
+            showToast(`เปลี่ยนชื่อวงเป็น "${newName}" เรียบร้อยแล้ว`);
+        }
+
         function updateSupabaseSyncBadge(statusText = null, mode = 'ok') {
             const textEl = document.getElementById('supabase-sync-text');
             const dotEl = document.getElementById('supabase-sync-dot');
@@ -1442,12 +1520,14 @@
             if (!supabaseClient || !Array.isArray(rows) || !rows.length) return;
             const { error } = await supabaseClient.from(table).upsert(rows, { onConflict: 'id' });
             if (error) throw error;
+            markTableSeeded(table);
         }
 
         async function deleteRowFromSupabase(table, id) {
             if (!supabaseClient || !id) return;
             const { error } = await supabaseClient.from(table).delete().eq('id', id);
             if (error) throw error;
+            markTableSeeded(table);
         }
 
         async function syncAllWithSupabase(showFeedback = false) {
@@ -1472,10 +1552,12 @@
                 });
 
                 const [vRes, gRes, sRes, mRes, eqRes, cRes, dRes] = results;
+                const seededMap = getSeededTablesMap();
 
-                if (!vRes.data.length && state.regularVenues.length) {
+                if (!vRes.data.length && !seededMap.venues && state.regularVenues.length) {
                     await upsertRowsToSupabase('venues', state.regularVenues.map(mapVenueToRow));
-                } else if (vRes.data.length) {
+                } else {
+                    markTableSeeded('venues');
                     state.regularVenues = vRes.data.map((r) => ({
                         id: r.id,
                         name: r.name,
@@ -1486,9 +1568,10 @@
                     }));
                 }
 
-                if (!gRes.data.length && state.oneOffGigs.length) {
+                if (!gRes.data.length && !seededMap.gigs && state.oneOffGigs.length) {
                     await upsertRowsToSupabase('gigs', state.oneOffGigs.map(mapGigToRow));
-                } else if (gRes.data.length) {
+                } else {
+                    markTableSeeded('gigs');
                     state.oneOffGigs = gRes.data.map((r) => ({
                         id: r.id,
                         title: r.title,
@@ -1501,9 +1584,10 @@
                     }));
                 }
 
-                if (!sRes.data.length && state.songs.length) {
+                if (!sRes.data.length && !seededMap.songs && state.songs.length) {
                     await upsertRowsToSupabase('songs', state.songs.map(mapSongToRow));
-                } else if (sRes.data.length) {
+                } else {
+                    markTableSeeded('songs');
                     state.songs = sRes.data.map((r) => ({
                         id: r.id,
                         title: r.title,
@@ -1518,9 +1602,10 @@
                     }));
                 }
 
-                if (!mRes.data.length && state.members.length) {
+                if (!mRes.data.length && !seededMap.members && state.members.length) {
                     await upsertRowsToSupabase('members', state.members.map(mapMemberToRow));
-                } else if (mRes.data.length) {
+                } else {
+                    markTableSeeded('members');
                     state.members = mRes.data.map((r) => ({
                         id: r.id,
                         name: r.name,
@@ -1528,9 +1613,10 @@
                     }));
                 }
 
-                if (!eqRes.data.length && state.gear.length) {
+                if (!eqRes.data.length && !seededMap.gear && state.gear.length) {
                     await upsertRowsToSupabase('gear', state.gear.map(mapGearToRow));
-                } else if (eqRes.data.length) {
+                } else {
+                    markTableSeeded('gear');
                     state.gear = eqRes.data.map((r) => ({
                         id: r.id,
                         category: r.category === 'venue' ? 'venue' : 'band',
@@ -1540,9 +1626,10 @@
                     }));
                 }
 
-                if (!cRes.data.length && state.crmContacts.length) {
+                if (!cRes.data.length && !seededMap.clients && state.crmContacts.length) {
                     await upsertRowsToSupabase('clients', state.crmContacts.map(mapClientToRow));
-                } else if (cRes.data.length) {
+                } else {
+                    markTableSeeded('clients');
                     state.crmContacts = cRes.data.map((r) => ({
                         id: r.id,
                         clientType: r.client_type === 'individual' ? 'individual' : 'company',
@@ -1559,9 +1646,10 @@
                     }));
                 }
 
-                if (!dRes.data.length && state.documentRecords.length) {
+                if (!dRes.data.length && !seededMap.documents && state.documentRecords.length) {
                     await upsertRowsToSupabase('documents', state.documentRecords.map(mapDocumentToRow));
-                } else if (dRes.data.length) {
+                } else {
+                    markTableSeeded('documents');
                     state.documentRecords = dRes.data.map((r) => ({
                         id: r.id,
                         docMode: r.doc_mode || 'quotation',
@@ -2626,6 +2714,7 @@
             state.members = state.members.filter((m) => m.id !== id);
             deleteRowFromSupabase('members', id).catch(() => {});
             renderAll();
+            showToast('ลบสมาชิกออกจากวงแล้ว');
         }
 
         function openGearModal(category = 'band') {
@@ -2671,15 +2760,17 @@
         function renderMembers() {
             const grid = document.getElementById('members-grid');
             if (grid) {
-                grid.innerHTML = state.members.map((m) => `
-                    <div class="glass-card rounded-2xl p-4 flex items-center justify-between gap-3">
-                        <div>
-                            <div class="font-bold text-white">${m.name}</div>
-                            <div class="text-xs text-amber-300">${m.role}</div>
+                grid.innerHTML = state.members.length
+                    ? state.members.map((m) => `
+                        <div class="glass-card rounded-2xl p-4 flex items-center justify-between gap-3">
+                            <div>
+                                <div class="font-bold text-white">${m.name}</div>
+                                <div class="text-xs text-amber-300">${m.role}</div>
+                            </div>
+                            <button type="button" onclick="deleteMember('${m.id}')" class="text-xs text-zinc-400 hover:text-rose-400">ลบ</button>
                         </div>
-                        <button type="button" onclick="deleteMember('${m.id}')" class="text-xs text-zinc-400 hover:text-rose-400">ลบ</button>
-                    </div>
-                `).join('');
+                    `).join('')
+                    : '<div class="col-span-full glass-card rounded-2xl p-4 text-xs text-zinc-400 text-center">ยังไม่มีรายชื่อสมาชิกในวง กด "+ เพิ่มสมาชิก" ด้านบนได้เลย</div>';
             }
 
             const renderGearList = (elId, cat) => {
@@ -4180,6 +4271,7 @@
         }
 
         function renderAll() {
+            updateBandNameDisplay();
             renderDashboard();
             renderSchedule();
             renderSongs();
