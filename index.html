@@ -443,8 +443,9 @@
                         <button type="button" id="finance-view-calendar-btn" onclick="setFinanceViewMode('calendar')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-zinc-300 hover:text-white transition">แบบปฏิทิน</button>
                     </div>
                     <div class="text-right">
-                        <div class="text-xs text-zinc-400">เฉลี่ยต่อสมาชิก</div>
+                        <div class="text-xs text-zinc-400">รายรับจริงถึงวันนี้ / เฉลี่ยต่อคน</div>
                         <div id="finance-per-member" class="text-xl font-extrabold text-emerald-400">฿0</div>
+                        <div id="finance-projected-sub" class="text-[11px] text-amber-300/90 mt-0.5"></div>
                     </div>
                 </div>
             </div>
@@ -2657,8 +2658,13 @@
         function renderFinance() {
             const year = state.currentMonthDate.getFullYear();
             const month = state.currentMonthDate.getMonth();
-            const events = getMonthEvents(year, month).filter((ev) => Number(ev.pay || 0) > 0);
-            const total = events.reduce((sum, ev) => sum + Number(ev.pay || 0), 0);
+            const todayISO = formatDateISO(new Date());
+            const allMonthEvents = getMonthEvents(year, month).filter((ev) => Number(ev.pay || 0) > 0);
+            const realizedEvents = allMonthEvents.filter((ev) => ev.date <= todayISO);
+            const upcomingEvents = allMonthEvents.filter((ev) => ev.date > todayISO);
+
+            const total = realizedEvents.reduce((sum, ev) => sum + Number(ev.pay || 0), 0);
+            const upcomingTotal = upcomingEvents.reduce((sum, ev) => sum + Number(ev.pay || 0), 0);
             const memberCount = Math.max(1, state.members.length);
             const perMember = Math.round(total / memberCount);
 
@@ -2669,7 +2675,14 @@
             if (calWrapper) calWrapper.classList.toggle('hidden', !isCalendar);
 
             const perMemberEl = document.getElementById('finance-per-member');
-            if (perMemberEl) perMemberEl.textContent = `฿${perMember.toLocaleString()} (${memberCount} คน)`;
+            if (perMemberEl) perMemberEl.textContent = `฿${total.toLocaleString()} • ฿${perMember.toLocaleString()}/คน`;
+
+            const projectedSubEl = document.getElementById('finance-projected-sub');
+            if (projectedSubEl) {
+                projectedSubEl.textContent = upcomingTotal > 0
+                    ? `รอถึงวันเล่นอีก ฿${upcomingTotal.toLocaleString()} (${upcomingEvents.length} คิว)`
+                    : 'รับรู้ครบทุกคิวที่ถึงกำหนดแล้ว';
+            }
 
             const venuesListEl = document.getElementById('finance-venues-toggle-list');
             if (venuesListEl) {
@@ -2698,16 +2711,26 @@
 
             const tbody = document.getElementById('finance-table-body');
             if (tbody) {
-                tbody.innerHTML = events.length
-                    ? events.map((ev) => `
-                        <tr>
-                            <td class="py-2 pr-3 text-xs text-zinc-300">${ev.date}</td>
+                tbody.innerHTML = allMonthEvents.length
+                    ? allMonthEvents.map((ev) => {
+                        const isRealized = ev.date <= todayISO;
+                        return `
+                        <tr class="${isRealized ? '' : 'opacity-65'}">
+                            <td class="py-2 pr-3 text-xs text-zinc-300">
+                                <div>${ev.date}</div>
+                                <span class="inline-block mt-0.5 text-[10px] px-1.5 py-0.5 rounded ${isRealized ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}">
+                                    ${isRealized ? 'รับรู้รายรับแล้ว' : 'ยังไม่ถึงวันแสดง'}
+                                </span>
+                            </td>
                             <td class="py-2 px-2 text-white font-medium">${ev.title}</td>
                             <td class="py-2 px-2 text-xs text-zinc-400">${ev.isRecurring ? 'งานประจำ' : ev.type}</td>
-                            <td class="py-2 pl-2 text-right font-semibold text-emerald-400">฿${Number(ev.pay || 0).toLocaleString()}</td>
+                            <td class="py-2 pl-2 text-right font-semibold ${isRealized ? 'text-emerald-400' : 'text-zinc-400'}">
+                                ${isRealized ? `฿${Number(ev.pay || 0).toLocaleString()}` : `<span class="text-xs font-normal">(รอเล่น ฿${Number(ev.pay || 0).toLocaleString()})</span>`}
+                            </td>
                         </tr>
-                    `).join('')
-                    : '<tr><td colspan="4" class="py-6 text-center text-xs text-zinc-400">ยังไม่มีรายรับในเดือนนี้</td></tr>';
+                    `;
+                    }).join('')
+                    : '<tr><td colspan="4" class="py-6 text-center text-xs text-zinc-400">ยังไม่มีรายการรายรับในเดือนนี้</td></tr>';
             }
 
             const finMonthLabel = document.getElementById('finance-calendar-month-label');
@@ -2726,12 +2749,18 @@
 
                 for (let day = 1; day <= daysInMonth; day++) {
                     const dateStr = formatDateISO(new Date(year, month, day));
+                    const isRealizedDay = dateStr <= todayISO;
                     const dayPay = getEventsForDate(dateStr).reduce((sum, ev) => sum + Number(ev.pay || 0), 0);
                     const cell = document.createElement('div');
-                    cell.className = 'min-h-[80px] rounded-xl bg-surface-800/80 border border-white/10 p-2 flex flex-col justify-between';
+                    cell.className = `min-h-[80px] rounded-xl bg-surface-800/80 border ${dateStr === todayISO ? 'border-amber-400/50' : 'border-white/10'} p-2 flex flex-col justify-between`;
                     cell.innerHTML = `
-                        <div class="text-xs font-semibold text-zinc-300">${day}</div>
-                        <div class="text-xs font-bold ${dayPay > 0 ? 'text-emerald-400' : 'text-zinc-600'}">${dayPay > 0 ? `฿${dayPay.toLocaleString()}` : '-'}</div>
+                        <div class="text-xs font-semibold text-zinc-300 flex items-center justify-between">
+                            <span>${day}</span>
+                            ${dateStr === todayISO ? '<span class="text-[9px] text-amber-300 font-bold">วันนี้</span>' : ''}
+                        </div>
+                        <div class="text-xs font-bold ${dayPay > 0 ? (isRealizedDay ? 'text-emerald-400' : 'text-zinc-500') : 'text-zinc-600'}">
+                            ${dayPay > 0 ? (isRealizedDay ? `฿${dayPay.toLocaleString()}` : `รอ ฿${dayPay.toLocaleString()}`) : '-'}
+                        </div>
                     `;
                     finGrid.appendChild(cell);
                 }
@@ -4271,8 +4300,10 @@
         function renderDashboard() {
             const year = state.currentMonthDate.getFullYear();
             const month = state.currentMonthDate.getMonth();
+            const todayISO = formatDateISO(new Date());
             const monthEvents = getMonthEvents(year, month);
-            const totalPay = monthEvents.reduce((sum, ev) => sum + Number(ev.pay || 0), 0);
+            const realizedMonthEvents = monthEvents.filter((ev) => ev.date <= todayISO);
+            const totalPay = realizedMonthEvents.reduce((sum, ev) => sum + Number(ev.pay || 0), 0);
             const readySongs = state.songs.filter((s) => s.ready).length;
 
             const upEl = document.getElementById('stat-upcoming-gigs');
