@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BandFlow — ระบบจัดการวงดนตรี & คิวงาน</title>
+    <title>THEJAZZYQUARTET — ระบบจัดการวงดนตรี & คิวงาน</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -145,7 +145,7 @@
                 </div>
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <h1 id="band-name-header" class="text-lg sm:text-xl font-extrabold tracking-tight text-white">TJQ Band</h1>
+                        <h1 id="band-name-header" class="text-lg sm:text-xl font-extrabold tracking-tight text-white">THEJAZZYQUARTET</h1>
                         <button type="button" onclick="openBandNameModal()" title="เปลี่ยนชื่อวง" class="p-1.5 rounded-lg bg-surface-800 hover:bg-surface-850 border border-white/10 text-zinc-300 hover:text-amber-300 transition" aria-label="เปลี่ยนชื่อวง">
                             <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                         </button>
@@ -225,7 +225,7 @@
                     </div>
                     <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-2">
-                            <span id="band-social-card-title" class="text-sm font-bold text-white">ช่องทางโซเชียลของวง (TJQ Band)</span>
+                            <span id="band-social-card-title" class="text-sm font-bold text-white">ช่องทางโซเชียลของวง (THEJAZZYQUARTET)</span>
                             <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-400/15 text-emerald-300">Linktree</span>
                         </div>
                         <a href="https://linktr.ee/TJQband" target="_blank" rel="noopener noreferrer" class="text-xs text-amber-300 hover:underline truncate block mt-0.5">https://linktr.ee/TJQband</a>
@@ -327,7 +327,7 @@
             <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h2 class="text-lg font-extrabold text-white">ตารางงาน & คิวซ้อม</h2>
-                    <p class="text-xs text-zinc-400">คลิกวันที่เพื่อเพิ่มคิว หรือคลิกที่รายการเพื่อแก้ไข / ยกเลิกเฉพาะวัน</p>
+                    <p class="text-xs text-zinc-400">คลิกวันที่เพื่อเพิ่มคิว หรือคลิกที่รายการเพื่อแก้ไข / ลบเฉพาะวันหรือทั้งหมด</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <div class="inline-flex rounded-xl bg-surface-800 p-1 border border-white/10" role="group" aria-label="โหมดแสดงผลตารางงาน">
@@ -770,7 +770,7 @@
             <form onsubmit="saveBandName(event)" class="space-y-3">
                 <div>
                     <label class="block text-xs text-zinc-400 mb-1">ชื่อวงดนตรี (แสดงบนหัวเว็บ เอกสาร และ Tech Rider)</label>
-                    <input type="text" id="band-name-input" required placeholder="เช่น TJQ Band" class="w-full bg-surface-800 border border-white/10 rounded-xl px-3 py-2 text-sm text-white">
+                    <input type="text" id="band-name-input" required placeholder="เช่น THEJAZZYQUARTET" class="w-full bg-surface-800 border border-white/10 rounded-xl px-3 py-2 text-sm text-white">
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeModal('band-name-modal')" class="px-4 py-2 rounded-xl bg-surface-800 text-xs text-zinc-300">ยกเลิก</button>
@@ -854,6 +854,31 @@
                 <input type="hidden" id="gig-edit-id">
                 <input type="hidden" id="gig-recurring-venue-id">
                 <input type="hidden" id="gig-recurring-date">
+
+                <!-- Recurring Scope Selector (เฉพาะวันนั้น vs ทั้งหมดทุกสัปดาห์) -->
+                <div id="gig-recurring-scope-box" class="hidden p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-amber-300">คิวงานประจำ — เลือกรูปแบบการแก้ไข / ลบ</span>
+                        <span id="gig-recurring-day-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded bg-amber-400/20 text-amber-200"></span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="flex items-center gap-2 p-2 rounded-lg bg-surface-900/90 border border-white/10 cursor-pointer hover:border-amber-400/50">
+                            <input type="radio" name="gig-recurring-scope" value="single" checked class="accent-amber-500">
+                            <div class="text-xs">
+                                <div class="font-bold text-white">เฉพาะวันนั้น</div>
+                                <div id="gig-scope-single-sub" class="text-[10px] text-zinc-400">แก้/ยกเลิกแค่วันนี้</div>
+                            </div>
+                        </label>
+                        <label class="flex items-center gap-2 p-2 rounded-lg bg-surface-900/90 border border-white/10 cursor-pointer hover:border-amber-400/50">
+                            <input type="radio" name="gig-recurring-scope" value="all" class="accent-amber-500">
+                            <div class="text-xs">
+                                <div class="font-bold text-white">ทั้งหมดทุกสัปดาห์</div>
+                                <div id="gig-scope-all-sub" class="text-[10px] text-zinc-400">แก้/ลบทุกรอบของวันนี้</div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
                 <div>
                     <label class="block text-xs text-zinc-400 mb-1">ชื่องาน / รายการ</label>
                     <input type="text" id="gig-title" required class="w-full bg-surface-800 border border-white/10 rounded-xl px-3 py-2 text-sm text-white">
@@ -1146,7 +1171,7 @@
                 const saved = localStorage.getItem(BAND_NAME_STORAGE_KEY);
                 if (saved && saved.trim()) return saved.trim();
             } catch (_) {}
-            return 'TJQ Band';
+            return 'THEJAZZYQUARTET';
         }
 
         function getSeededTablesMap() {
@@ -1199,7 +1224,12 @@
             documentRecords: [],
             langFilter: 'all',
             eraFilter: 'all',
-            regularVenues: [],
+            regularVenues: [
+                { id: 'v-1796776971530-0', name: 'THE MOMENT PATTAYA', dayOfWeek: 1, pay: 5500, time: '20:00 - 21.45', active: true },
+                { id: 'v-1796777016181-0', name: 'THE MOMENT PATTAYA', dayOfWeek: 2, pay: 5500, time: '20:30 - 22:00', active: true },
+                { id: 'v-1796777091352-0', name: 'YAKYAI', dayOfWeek: 3, pay: 6700, time: '21:30 - 23:00', active: true },
+                { id: 'v-1796776992540-0', name: 'THE MOMENT PATTAYA', dayOfWeek: 5, pay: 5500, time: '21:30 - 23:00', active: true }
+            ],
             pausedRecurringKeys: [],
             recurringOverrides: {},
             oneOffGigs: [],
@@ -1236,12 +1266,7 @@
                 { id: 's29', title: 'Rolling in the Deep', artist: 'Adele', key: 'Cm', bpm: 105, language: 'international', era: '2010s', ready: true, inBusk: true, buskUrl: 'https://busk.town/songs/rolling-in-the-deep' },
                 { id: 's30', title: 'พี่ชอบหนูที่สุดเลย', artist: 'Ponchet', key: 'C', bpm: 110, language: 'thai', era: '2020s', ready: true, inBusk: false, buskUrl: '' }
             ],
-            members: [
-                { id: 'm1', name: 'ต้น', role: 'ร้องนำ / กีตาร์โปร่ง' },
-                { id: 'm2', name: 'พีท', role: 'กีตาร์ไฟฟ้า' },
-                { id: 'm3', name: 'กอล์ฟ', role: 'เบส' },
-                { id: 'm4', name: 'ฟลุ๊ค', role: 'กลองชุด' }
-            ],
+            members: [],
             gear: [
                 { id: 'eq1', category: 'band', name: 'กีตาร์ไฟฟ้า & เอฟเฟกต์บอร์ด', qty: '2 ชุด', note: 'พร้อมสาย Jack และสายสำรอง' },
                 { id: 'eq2', category: 'band', name: 'กีตาร์โปร่ง + DI / Preamp', qty: '1 ชุด', note: 'พร้อมสาย Jack 6.3mm' },
@@ -1286,6 +1311,12 @@
             link.click();
             URL.revokeObjectURL(url);
             showToast('ดาวน์โหลดไฟล์สำรองข้อมูล (.json) เก็บไว้เรียบร้อยแล้ว');
+        }
+
+        function openBandNameModal() {
+            const input = document.getElementById('band-name-input');
+            if (input) input.value = state.bandName;
+            openModal('band-name-modal');
         }
 
         function saveBandName(e) {
@@ -1735,13 +1766,11 @@
             renderSchedule();
         }
 
-        // สลับการแสดงเวลาแสดงบนช่องวันที่ในปฏิทิน
         function toggleCalendarShowTime() {
             state.calendarShowTime = !state.calendarShowTime;
             renderSchedule();
         }
 
-        // ตัดข้อความเวลาแสดงให้สั้นกระชับสำหรับแสดงในช่องปฏิทิน
         function formatCompactCalendarTime(rawTime) {
             const text = String(rawTime || '').trim();
             if (!text) return '';
@@ -1930,18 +1959,55 @@
             renderAll();
         }
 
+        function getSelectedRecurringScope() {
+            const checked = document.querySelector('input[name="gig-recurring-scope"]:checked');
+            return checked && checked.value === 'all' ? 'all' : 'single';
+        }
+
+        function updateGigModalActionLabels() {
+            const recVenueId = document.getElementById('gig-recurring-venue-id')?.value;
+            const delBtn = document.getElementById('gig-delete-btn');
+            if (!delBtn) return;
+            if (!recVenueId) {
+                delBtn.textContent = 'ลบคิวนี้';
+                return;
+            }
+            const scope = getSelectedRecurringScope();
+            delBtn.textContent = scope === 'all' ? 'ลบร้านประจำนี้ทั้งหมด' : 'ลบเฉพาะวันนั้น';
+        }
+
         function openGigModal(ev = null, presetDate = null) {
             const isEdit = Boolean(ev && ev.id);
+            const isRecurring = Boolean(ev && ev.isRecurring);
             document.getElementById('gig-modal-title').textContent = isEdit ? 'แก้ไขคิวงาน' : 'เพิ่มคิวงาน / ซ้อม';
-            document.getElementById('gig-edit-id').value = ev && !ev.isRecurring ? ev.id : '';
-            document.getElementById('gig-recurring-venue-id').value = ev && ev.isRecurring ? ev.venueId : '';
-            document.getElementById('gig-recurring-date').value = ev && ev.isRecurring ? ev.date : '';
+            document.getElementById('gig-edit-id').value = ev && !isRecurring ? ev.id : '';
+            document.getElementById('gig-recurring-venue-id').value = isRecurring ? ev.venueId : '';
+            document.getElementById('gig-recurring-date').value = isRecurring ? ev.date : '';
             document.getElementById('gig-title').value = ev ? ev.title : '';
             document.getElementById('gig-date').value = ev ? ev.date : (presetDate || formatDateISO(new Date()));
-            document.getElementById('gig-type').value = ev && !ev.isRecurring ? ev.type : 'event';
+            document.getElementById('gig-type').value = ev && !isRecurring ? ev.type : 'event';
             document.getElementById('gig-time').value = ev ? ev.time : '20:00 - 22:00';
             document.getElementById('gig-pay').value = ev ? String(ev.pay || 0) : '0';
             document.getElementById('gig-location').value = ev ? (ev.location || '') : '';
+
+            const scopeBox = document.getElementById('gig-recurring-scope-box');
+            if (scopeBox) {
+                if (isRecurring) {
+                    scopeBox.classList.remove('hidden');
+                    const singleRadio = document.querySelector('input[name="gig-recurring-scope"][value="single"]');
+                    if (singleRadio) singleRadio.checked = true;
+                    const venueObj = state.regularVenues.find((v) => v.id === ev.venueId);
+                    const dayName = venueObj ? `วัน${THAI_DAYS[venueObj.dayOfWeek]}` : 'งานประจำ';
+                    const dayBadge = document.getElementById('gig-recurring-day-badge');
+                    const singleSub = document.getElementById('gig-scope-single-sub');
+                    const allSub = document.getElementById('gig-scope-all-sub');
+                    if (dayBadge) dayBadge.textContent = dayName;
+                    if (singleSub) singleSub.textContent = `เฉพาะ ${ev.date}`;
+                    if (allSub) allSub.textContent = `ทุก${dayName}ของร้านนี้`;
+                } else {
+                    scopeBox.classList.add('hidden');
+                }
+            }
 
             const delBtn = document.getElementById('gig-delete-btn');
             if (isEdit) {
@@ -1949,11 +2015,11 @@
             } else {
                 delBtn.classList.add('hidden');
             }
+            updateGigModalActionLabels();
             handleGigTypeChange();
             openModal('gig-modal');
         }
 
-        // แสดงกล่องแจ้งเตือนและปุ่มไปออกใบเสนอราคาเมื่อเลือกประเภท Event / งานจ้าง
         function handleGigTypeChange() {
             const type = document.getElementById('gig-type')?.value || 'event';
             const isEdit = Boolean(document.getElementById('gig-edit-id')?.value);
@@ -1965,7 +2031,6 @@
             refreshIcons();
         }
 
-        // ส่งข้อมูลงาน Event จากหน้าต่างตารางงานไปยังหน้าเอกสารเพื่อออกใบเสนอราคาและรอมัดจำ
         function goToQuotationFromGigModal() {
             const title = (document.getElementById('gig-title')?.value || '').trim();
             const date = document.getElementById('gig-date')?.value || state.contractForm.eventDate;
@@ -2021,9 +2086,24 @@
             if (!title || !date) return;
 
             if (recVenueId && recDate) {
-                const key = `${recVenueId}__${recDate}`;
-                state.recurringOverrides[key] = { title, time, pay, location };
-                showToast(`บันทึกการแก้ไขคิวประจำวันที่ ${recDate} แล้ว`);
+                const scope = getSelectedRecurringScope();
+                if (scope === 'all') {
+                    const venueObj = state.regularVenues.find((v) => v.id === recVenueId);
+                    if (venueObj) {
+                        venueObj.name = title;
+                        venueObj.time = time;
+                        venueObj.pay = pay;
+                        Object.keys(state.recurringOverrides).forEach((k) => {
+                            if (k.startsWith(`${recVenueId}__`)) delete state.recurringOverrides[k];
+                        });
+                        upsertRowsToSupabase('venues', [mapVenueToRow(venueObj)]).catch(() => {});
+                        showToast(`อัปเดตร้านประจำ "${title}" ทุก${THAI_DAYS[venueObj.dayOfWeek]} เรียบร้อยแล้ว`);
+                    }
+                } else {
+                    const key = `${recVenueId}__${recDate}`;
+                    state.recurringOverrides[key] = { title, time, pay, location };
+                    showToast(`บันทึกการแก้ไขคิวประจำเฉพาะวันที่ ${recDate} แล้ว`);
+                }
             } else if (editId) {
                 const target = state.oneOffGigs.find((g) => g.id === editId);
                 if (target) {
@@ -2056,11 +2136,24 @@
             const recDate = document.getElementById('gig-recurring-date').value;
 
             if (recVenueId && recDate) {
-                const key = `${recVenueId}__${recDate}`;
-                if (!state.pausedRecurringKeys.includes(key)) {
-                    state.pausedRecurringKeys.push(key);
+                const scope = getSelectedRecurringScope();
+                if (scope === 'all') {
+                    const venueObj = state.regularVenues.find((v) => v.id === recVenueId);
+                    const venueLabel = venueObj ? `${venueObj.name} (วัน${THAI_DAYS[venueObj.dayOfWeek]})` : 'ร้านประจำนี้';
+                    state.regularVenues = state.regularVenues.filter((v) => v.id !== recVenueId);
+                    state.pausedRecurringKeys = state.pausedRecurringKeys.filter((k) => !k.startsWith(`${recVenueId}__`));
+                    Object.keys(state.recurringOverrides).forEach((k) => {
+                        if (k.startsWith(`${recVenueId}__`)) delete state.recurringOverrides[k];
+                    });
+                    deleteRowFromSupabase('venues', recVenueId).catch(() => {});
+                    showToast(`ลบคิวประจำ "${venueLabel}" ทั้งหมดเรียบร้อยแล้ว`);
+                } else {
+                    const key = `${recVenueId}__${recDate}`;
+                    if (!state.pausedRecurringKeys.includes(key)) {
+                        state.pausedRecurringKeys.push(key);
+                    }
+                    showToast(`ลบ/ยกเลิกคิวประจำเฉพาะวันที่ ${recDate} แล้ว`);
                 }
-                showToast(`ยกเลิกคิวประจำเฉพาะวันที่ ${recDate} แล้ว`);
             } else if (editId) {
                 state.oneOffGigs = state.oneOffGigs.filter((g) => g.id !== editId);
                 deleteRowFromSupabase('gigs', editId).catch(() => {});
@@ -4242,6 +4335,9 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             state.contractDocMode = 'quotation';
+            document.querySelectorAll('input[name="gig-recurring-scope"]').forEach((radio) => {
+                radio.addEventListener('change', updateGigModalActionLabels);
+            });
             renderAll();
             syncAllWithSupabase(false);
         });
