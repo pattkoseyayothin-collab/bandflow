@@ -43,34 +43,24 @@
                 size: A4 portrait;
                 margin: 12mm;
             }
-            body * {
-                visibility: hidden;
-            }
-            body.printing-rider #rider-print-area,
-            body.printing-rider #rider-print-area * {
-                visibility: visible;
-            }
-            body.printing-rider #rider-print-area {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100%;
-                box-shadow: none !important;
-                border: none !important;
+            html, body {
                 background: #ffffff !important;
                 color: #0f172a !important;
+                height: auto !important;
+                min-height: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
             }
-            body:not(.printing-rider) #print-area,
-            body:not(.printing-rider) #print-area * {
-                visibility: visible;
+            body > aside,
+            body > header,
+            body > main,
+            body > nav,
+            body > div:not(#print-output-portal) {
+                display: none !important;
             }
-            body:not(.printing-rider) #print-area {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100%;
-                box-shadow: none !important;
-                border: none !important;
+            #print-output-portal {
+                display: block !important;
+                width: 100% !important;
                 background: #ffffff !important;
                 color: #0f172a !important;
             }
@@ -85,6 +75,7 @@
     </style>
 </head>
 <body class="min-h-screen flex flex-col md:flex-row bg-[#f8f7f4] text-[#1e2024] selection:bg-orange-500 selection:text-white">
+    <div id="print-output-portal" class="hidden paper-light-locked"></div>
 
     <!-- ==================== DESKTOP LEFT SIDEBAR (SOFT CHARCOAL & WARM TANGERINE) ==================== -->
     <aside class="hidden md:flex md:w-64 md:flex-col md:sticky md:top-0 md:h-screen bg-[#1e2024] text-stone-100 border-r border-stone-800/80 z-30 shrink-0">
@@ -2735,9 +2726,17 @@
         }
 
         function printTechRider() {
+            const portal = document.getElementById('print-output-portal');
+            const riderArea = document.getElementById('rider-print-area');
+            if (portal && riderArea) {
+                portal.innerHTML = `<div class="p-4 space-y-5">${riderArea.innerHTML}</div>`;
+            }
             document.body.classList.add('printing-rider');
             window.print();
-            setTimeout(() => document.body.classList.remove('printing-rider'), 500);
+            setTimeout(() => {
+                document.body.classList.remove('printing-rider');
+                if (portal) portal.innerHTML = '';
+            }, 500);
         }
 
         function exportTechRiderJpeg() {
@@ -2968,8 +2967,16 @@
         }
 
         function printDocumentSuite() {
+            const portal = document.getElementById('print-output-portal');
+            const printArea = document.getElementById('print-area');
+            if (portal && printArea) {
+                portal.innerHTML = `<div class="p-4 space-y-4">${printArea.innerHTML}</div>`;
+            }
             document.body.classList.remove('printing-rider');
             window.print();
+            setTimeout(() => {
+                if (portal) portal.innerHTML = '';
+            }, 500);
         }
 
         function getLiveDraftDocumentFromForm() {
@@ -3098,7 +3105,9 @@
                             </tr>
                         </tfoot>
                     </table>
-                    ${paymentInfoBlock}
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 mt-4">
+                        <strong>หมายเหตุ:</strong> ใบเสนอราคานี้มีผลบังคับใช้ 15 วันนับจากวันที่ออกเอกสาร รายละเอียดเลขบัญชีสำหรับโอนชำระจะระบุในสัญญาจ้างและใบแจ้งหนี้เมื่อยืนยันวันแสดง
+                    </div>
                     ${signatureBlock('ผู้อนุมัติสั่งจ้าง / ผู้ว่าจ้าง', 'ผู้เสนอราคา / ตัวแทนวง')}
                 `;
             } else if (activeDocPreviewTab === 'contract') {
@@ -3107,13 +3116,13 @@
                     <!-- PAGE 1 -->
                     <div class="space-y-3 text-xs leading-relaxed">
                         ${headerBlock('สัญญาจ้างการแสดงดนตรีสด', 'PERFORMANCE AGREEMENT — PAGE 1/3', 'CT')}
-                        <p class="mt-3">สัญญาฉบับนี้ทำขึ้นระหว่าง <strong>${doc.clientName}</strong> (ติดต่อ: ${doc.clientPhone || '-'}) ซึ่งต่อไปในสัญญานี้เรียกว่า <strong>"ผู้ว่าจ้าง"</strong> ฝ่ายหนึ่ง กับ <strong>${doc.payeeName}</strong> ในนามวงดนตรี <strong>${bandName}</strong> ซึ่งต่อไปในสัญญานี้เรียกว่า <strong>"ผู้รับจ้าง"</strong> อีกฝ่ายหนึ่ง ทั้งสองฝ่ายตกลงทำสัญญากันมีข้อความดังต่อไปนี้:</p>
+                        <p class="mt-3">สัญญาฉบับนี้ทำขึ้นระหว่าง <strong>${doc.clientName}</strong> (ติดต่อ: ${doc.clientPhone || '-'}) ซึ่งต่อไปในสัญญานี้เรียกว่า <strong>"ผู้ว่าจ้าง"</strong> ฝ่ายหนึ่ง กับ <strong>${doc.payeeName}</strong> ในนามวงดนตรี <strong>${bandName}</strong> ซึ่งต่อไปในสัญญานี้เรียกว่า <strong>"ผู้รับจ้าง"</strong> อีกฝ่ายหนึ่ง ทั้งสองฝ่ายตกลงทำสัญญากันโดยมีรายละเอียดและข้อตกลงร่วมกันดังต่อไปนี้:</p>
                         <div class="space-y-2">
-                            <p><strong>หมวดที่ 1 ขอบเขตการแสดงและกำหนดการ:</strong> ผู้ว่าจ้างตกลงว่าจ้างผู้รับจ้างทำการแสดงดนตรีสดในงาน <strong>${doc.eventTitle}</strong> ณ <strong>${doc.venueName || '-'}</strong> ในวันที่ <strong>${dateThai}</strong> ช่วงเวลาแสดง <strong>${doc.eventTime}</strong> รูปแบบวงขนาด <strong>${doc.pieces} ชิ้น</strong> โดยผู้รับจ้างจะเข้าพื้นที่เพื่อติดตั้งและทดสอบเสียง (Soundcheck) ล่วงหน้าอย่างน้อย 60 นาทีก่อนเวลาแสดง</p>
+                            <p><strong>หมวดที่ 1 ขอบเขตการแสดงและกำหนดการ:</strong> ผู้ว่าจ้างตกลงว่าจ้างผู้รับจ้างทำการแสดงดนตรีสดในงาน <strong>${doc.eventTitle}</strong> ณ <strong>${doc.venueName || '-'}</strong> ในวันที่ <strong>${dateThai}</strong> ช่วงเวลาแสดง <strong>${doc.eventTime}</strong> รูปแบบวงขนาด <strong>${doc.pieces} ชิ้น</strong> โดยแบ่งช่วงการแสดงและช่วงพักตามความเหมาะสมของกำหนดการงาน และผู้รับจ้างจะเข้าพื้นที่เพื่อเตรียมพร้อมและทดสอบเสียง (Soundcheck) ล่วงหน้าตามเวลาที่ประสานงานร่วมกัน</p>
                             <p><strong>หมวดที่ 2 อัตราค่าจ้างและเงื่อนไขการชำระเงิน:</strong> ผู้ว่าจ้างตกลงชำระค่าจ้างรวมทั้งสิ้น <strong>${formatCurrency(totalFee)}</strong> แบ่งชำระเป็น 2 งวด ดังนี้:<br>
-                            • <strong>งวดที่ 1 (มัดจำ 50%):</strong> จำนวน <strong>${formatCurrency(depositAmt)}</strong> ชำระ ณ วันทำสัญญาเพื่อล็อกคิวแสดงอย่างเป็นทางการ<br>
-                            • <strong>งวดที่ 2 (ส่วนที่เหลือ 50%):</strong> จำนวน <strong>${formatCurrency(balanceAmt)}</strong> ชำระในวันแสดงก่อนเริ่มการแสดง หรือทันทีหลังจบการแสดง</p>
-                            <p><strong>หมวดที่ 3 การขอต่อเวลาการแสดง (Overtime):</strong> หากผู้ว่าจ้างประสงค์ให้วงทำการแสดงเกินเวลาที่กำหนดไว้ในหมวดที่ 1 จะต้องแจ้งให้หัวหน้าวงทราบล่วงหน้า และชำระค่าล่วงเวลาเพิ่มเติมในอัตราชั่วโมงละ 3,000 บาท (หรือตามตกลง)</p>
+                            • <strong>งวดที่ 1 (มัดจำ 50%):</strong> จำนวน <strong>${formatCurrency(depositAmt)}</strong> ชำระเพื่อยืนยันและล็อกคิวแสดงอย่างเป็นทางการ<br>
+                            • <strong>งวดที่ 2 (ส่วนที่เหลือ 50%):</strong> จำนวน <strong>${formatCurrency(balanceAmt)}</strong> ชำระในวันแสดงตามช่องทางที่ระบุไว้ด้านล่าง</p>
+                            <p><strong>หมวดที่ 3 การปรับเปลี่ยนเวลาและการแสดงล่วงเวลา:</strong> หากกำหนดการหน้างานมีการขยับเวลาเล็กน้อย ทั้งสองฝ่ายยินดีประสานงานปรับเปลี่ยนตามความเหมาะสม กรณีผู้ว่าจ้างประสงค์ให้วงทำการแสดงเกินเวลาที่ตกลงไว้มาก สามารถแจ้งหัวหน้าวงเพื่อพิจารณาอัตราค่าล่วงเวลาเพิ่มเติมตามความเหมาะสม</p>
                         </div>
                         ${paymentInfoBlock}
                     </div>
@@ -3124,15 +3133,15 @@
                             <span>สัญญาจ้างการแสดงดนตรีสด — ${bandName}</span>
                             <span>หน้าที่ 2 / 3</span>
                         </div>
-                        <p><strong>หมวดที่ 4 หน้าที่ของผู้ว่าจ้าง สถานที่ ระบบเสียง และสวัสดิการ:</strong><br>
-                        4.1 ผู้ว่าจ้างจัดเตรียมพื้นที่เวทีที่มั่นคง ปลอดภัย และมีหลังคาหรือสิ่งป้องกันแดดและฝนสำหรับนักดนตรีและเครื่องดนตรีทั้งหมด<br>
-                        4.2 ระบบเครื่องเสียง (PA System), ไมโครโฟน, มอนิเตอร์ และจุดจ่ายไฟฟ้ามาตรฐาน จัดเตรียมโดยผู้ว่าจ้างหรือตามข้อตกลงใน Technical Rider แนบท้าย<br>
-                        4.3 ผู้ว่าจ้างจัดเตรียมที่จอดรถและอาหาร/เครื่องดื่มรับรองสำหรับนักดนตรีและทีมงานตามความเหมาะสม</p>
-                        <p><strong>หมวดที่ 5 หน้าที่และความรับผิดชอบของผู้รับจ้าง:</strong> ผู้รับจ้างจะแต่งกายสุภาพเรียบร้อยตรงตามธีมงานที่ตกลงกัน เดินทางถึงสถานที่ตรงตามเวลา และควบคุมระดับเสียงให้เหมาะสมกับบรรยากาศของงาน</p>
-                        <p><strong>หมวดที่ 6 การเลื่อนวันแสดงและการยกเลิกสัญญา:</strong><br>
-                        • กรณีผู้ว่าจ้างแจ้งเลื่อนวันแสดงล่วงหน้าอย่างน้อย 14 วัน สามารถเลื่อนวันได้ 1 ครั้งโดยไม่เสียค่าใช้จ่าย (ขึ้นอยู่กับคิวว่างของวง)<br>
-                        • กรณีผู้ว่าจ้างยกเลิกงานน้อยกว่า 14 วันก่อนวันแสดง ผู้รับจ้างขอสงวนสิทธิ์ไม่คืนเงินมัดจำทุกกรณี</p>
-                        <p><strong>หมวดที่ 7 เหตุสุดวิสัยและความปลอดภัย:</strong> หากเกิดภัยธรรมชาติ ไฟฟ้าดับ ฝนตกหนักจนเสี่ยงต่ออันตรายจากไฟฟ้า หรือเหตุทะเลาะวิวาทในบริเวณงาน ผู้รับจ้างมีสิทธิ์หยุดการแสดงชั่วคราวหรือยุติการแสดงเพื่อความปลอดภัยโดยถือว่าผู้รับจ้างได้ปฏิบัติหน้าที่ครบถ้วนแล้ว</p>
+                        <p><strong>หมวดที่ 4 สถานที่ ระบบเสียง และสิ่งอำนวยความสะดวก:</strong><br>
+                        4.1 ผู้ว่าจ้างจัดเตรียมพื้นที่เวทีหรือจุดทำการแสดงที่มั่นคง ปลอดภัย และมีสิ่งป้องกันแดดและฝนสำหรับนักดนตรีและเครื่องดนตรีทั้งหมด<br>
+                        4.2 ระบบเครื่องเสียง (PA System), ไมโครโฟน, มอนิเตอร์ และจุดจ่ายไฟฟ้าที่เสถียร จัดเตรียมโดยผู้ว่าจ้างหรือตามที่ประสานงานร่วมกันล่วงหน้า<br>
+                        4.3 ผู้ว่าจ้างอำนวยความสะดวกเรื่องที่จอดรถ รวมถึงอาหารและเครื่องดื่มรับรองสำหรับนักดนตรีและทีมงานตามความเหมาะสม</p>
+                        <p><strong>หมวดที่ 5 มาตรฐานการแสดงและความยืดหยุ่นของทีมงาน:</strong> ผู้รับจ้างจะแต่งกายสุภาพเรียบร้อยให้เข้ากับบรรยากาศของงาน และเลือกสรรบทเพลงให้เหมาะสมกับช่วงเวลา ทั้งนี้ ผู้รับจ้างขอสงวนสิทธิ์ในการจัดสรรหรือสับเปลี่ยนตัวนักดนตรีทดแทนที่มีมาตรฐานทัดเทียมกันได้ในกรณีเหตุจำเป็น โดยจะรักษามาตรฐานคุณภาพของวงอย่างเต็มความสามารถ</p>
+                        <p><strong>หมวดที่ 6 การเลื่อนกำหนดการและการยกเลิกงาน:</strong><br>
+                        • กรณีผู้ว่าจ้างมีความจำเป็นต้องเลื่อนวันแสดง กรุณาแจ้งล่วงหน้าเพื่อตรวจสอบคิวว่างของวงและพิจารณาปรับเปลี่ยนวันแสดงร่วมกันตามความเหมาะสม<br>
+                        • กรณีผู้ว่าจ้างยกเลิกงานโดยไม่ใช่ความผิดของผู้รับจ้าง เงินมัดจำที่ชำระแล้วถือเป็นค่าเสียโอกาสในการล็อกคิวงานของวง</p>
+                        <p><strong>หมวดที่ 7 เหตุสุดวิสัยและความปลอดภัยหน้างาน:</strong> หากเกิดภัยธรรมชาติ ฝนตกหนัก ไฟฟ้าขัดข้องจนอาจเกิดอันตรายต่อชีวิตและอุปกรณ์ หรือเกิดเหตุไม่สงบในบริเวณงาน ผู้รับจ้างมีสิทธิ์พักหรือยุติการแสดงชั่วคราวเพื่อความปลอดภัย โดยทั้งสองฝ่ายจะร่วมกันพิจารณาทางออกที่เหมาะสมที่สุด</p>
                     </div>
 
                     <!-- PAGE 3 -->
@@ -3141,9 +3150,9 @@
                             <span>สัญญาจ้างการแสดงดนตรีสด — ${bandName}</span>
                             <span>หน้าที่ 3 / 3</span>
                         </div>
-                        <p><strong>หมวดที่ 8 สิทธิในภาพถ่าย เสียงบันทึก และสื่อประชาสัมพันธ์:</strong> ทั้งสองฝ่ายอนุญาตให้บันทึกภาพและวิดีโอการแสดงเพื่อใช้ในการประชาสัมพันธ์ผลงานของวงและงานของผู้ว่าจ้างได้โดยไม่ละเมิดลิขสิทธิ์ทางการค้า</p>
-                        <p><strong>หมวดที่ 9 ภาษีหัก ณ ที่จ่าย:</strong> หากผู้ว่าจ้างเป็นนิติบุคคลและประสงค์หักภาษี ณ ที่จ่าย 3% กรุณาแจ้งล่วงหน้าและจัดส่งหนังสือรับรองการหักภาษี ณ ที่จ่ายให้แก่ผู้รับจ้างในวันชำระเงิน</p>
-                        <p><strong>หมวดที่ 10 การแก้ไขเปลี่ยนแปลงสัญญา:</strong> การแก้ไขเพิ่มเติมข้อความใดๆ ในสัญญานี้ให้ทำเป็นลายลักษณ์อักษรและลงนามรับทราบทั้งสองฝ่าย สัญญานี้ทำขึ้นเป็นสองฉบับมีข้อความถูกต้องตรงกัน คู่สัญญาทั้งสองฝ่ายได้อ่านและเข้าใจข้อความโดยตลอดแล้ว จึงลงลายมือชื่อไว้เป็นหลักฐาน</p>
+                        <p><strong>หมวดที่ 8 การบันทึกภาพและเสียง:</strong> ทั้งสองฝ่ายสามารถบันทึกภาพนิ่งและวิดีโอบรรยากาศการแสดงเพื่อใช้ประชาสัมพันธ์ผลงานและเก็บเป็นที่ระลึกได้ตามปกติ</p>
+                        <p><strong>หมวดที่ 9 เอกสารทางภาษีและการเงิน:</strong> หากผู้ว่าจ้างเป็นนิติบุคคลและประสงค์ออกเอกสารหักภาษี ณ ที่จ่าย หรือต้องการเอกสารประกอบการเบิกจ่าย กรุณาแจ้งข้อมูลล่วงหน้าเพื่อให้ผู้รับจ้างจัดเตรียมเอกสารได้ครบถ้วน</p>
+                        <p><strong>หมวดที่ 10 ข้อตกลงทั่วไปและการลงนาม:</strong> รายละเอียดปลีกย่อยอื่นๆ ที่ไม่ได้ระบุไว้ในสัญญานี้ ให้ยึดถือตามการประสานงานและข้อตกลงร่วมกันของทั้งสองฝ่ายเป็นหลัก สัญญานี้จัดทำขึ้นเพื่อให้ทั้งสองฝ่ายเข้าใจตรงกันและลงนามไว้เป็นหลักฐาน</p>
                         ${signatureBlock('ลงชื่อ ผู้ว่าจ้าง', 'ลงชื่อ ผู้รับจ้าง')}
                         <div class="grid grid-cols-2 gap-8 pt-6 text-xs text-center text-slate-500">
                             <div>ลงชื่อ ...................................................... พยานฝ่ายผู้ว่าจ้าง</div>
